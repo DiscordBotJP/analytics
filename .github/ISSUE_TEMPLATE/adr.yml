@@ -1,0 +1,73 @@
+name: ADR
+description: Record an architecture decision.
+title: "[ADR] "
+labels:
+  - type:adr
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Architecture Decision Records must capture both the selected option and rejected alternatives.
+  - type: input
+    id: decision
+    attributes:
+      label: Decision
+      description: Short statement of the decision.
+      placeholder: Use TypeScript monorepo with discord.js v14.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Constraints, goals, and assumptions behind the decision.
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options considered
+      description: List selected and rejected options with reasons.
+      placeholder: |
+        - Selected:
+        - Rejected:
+    validations:
+      required: true
+  - type: textarea
+    id: rollout
+    attributes:
+      label: Environment and rollout impact
+      description: Local, staging, production, secret management, migration, and operations impact.
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - P0
+        - P1
+        - P2
+        - P3
+    validations:
+      required: true
+  - type: dropdown
+    id: risk
+    attributes:
+      label: Risk
+      options:
+        - Low
+        - Medium
+        - High
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      value: |
+        - [ ] ADR document is added or updated under docs/adr/.
+        - [ ] Selected and rejected options are documented.
+        - [ ] Operational impact is clear for local, staging, and production.
+    validations:
+      required: true

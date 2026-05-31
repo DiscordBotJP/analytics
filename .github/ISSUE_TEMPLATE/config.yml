@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Project board
+    url: https://github.com/orgs/DiscordBotJP/projects/2
+    about: Backlog and status for the analytics project.

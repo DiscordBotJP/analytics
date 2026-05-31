@@ -1,0 +1,54 @@
+name: Documentation
+description: Track user, operator, architecture, or runbook documentation.
+title: "[DOCS] "
+labels:
+  - type:docs
+  - area:docs
+body:
+  - type: textarea
+    id: audience
+    attributes:
+      label: Audience
+      description: Who needs this documentation.
+      placeholder: Server operators, developers, maintainers.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: Pages or topics to create or update.
+      placeholder: |
+        - 
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Source material
+      description: ADRs, specs, issues, implementation files, or external docs to align with.
+      placeholder: |
+        - None
+    validations:
+      required: false
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - P0
+        - P1
+        - P2
+        - P3
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      value: |
+        - [ ] Documentation is reachable from README or a linked docs index.
+        - [ ] Security/privacy behavior is accurate where relevant.
+        - [ ] Operator actions are testable from the instructions.
+    validations:
+      required: true
