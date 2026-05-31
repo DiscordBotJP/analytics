@@ -1,0 +1,30 @@
+id,title,milestone,labels,priority,area,type,size,risk,body_file
+001,[M0] Project ボード・Issue テンプレート・ラベル整備,M0: 設計・基盤整備,"type:task,area:docs,priority:p0",P0,Docs,Task,S,Low,issue-bodies/001-[M0]-Project-ボード-Issue-テンプレート-ラベル整備.md
+002,[ADR] 技術スタックとデプロイ方式の確定,M0: 設計・基盤整備,"type:adr,area:backend,area:devops,priority:p0",P0,Backend,ADR,M,Medium,issue-bodies/002-[ADR]-技術スタックとデプロイ方式の確定.md
+003,[SEC] データ分類・保持期間・プライバシーポリシー確定,M0: 設計・基盤整備,"type:task,area:security,priority:p0,risk:high,kind:privacy",P0,Security,Task,M,High,issue-bodies/003-[SEC]-データ分類-保持期間-プライバシーポリシー確定.md
+004,[SPEC] 収集イベント一覧と権限/Intent マトリクス作成,M0: 設計・基盤整備,"type:task,area:bot,area:security,priority:p0",P0,Bot,Task,M,High,issue-bodies/004-[SPEC]-収集イベント一覧と権限-Intent-マトリクス作成.md
+005,[EPIC] Discord イベント収集 Bot,M1: MVP,"type:epic,area:bot,priority:p1",P1,Bot,Epic,XL,High,issue-bodies/005-[EPIC]-Discord-イベント収集-Bot.md
+006,[BOT] Gateway 接続・再接続・Shard 対応の基盤,M1: MVP,"type:task,area:bot,priority:p1",P1,Bot,Task,L,Medium,issue-bodies/006-[BOT]-Gateway-接続-再接続-Shard-対応の基盤.md
+007,[BOT] Guild/Member/Channel/Role/Message/Voice イベントのメタデータ収集,M1: MVP,"type:feature,area:bot,area:data,priority:p1,kind:privacy",P1,Bot,Feature,L,High,issue-bodies/007-[BOT]-Guild-Member-Channel-Role-Message-Voice-イベントのメタデータ収集.md
+008,[BOT] Audit Log 取込ワーカー,M1: MVP,"type:feature,area:bot,area:backend,priority:p1",P1,Bot,Feature,M,Medium,issue-bodies/008-[BOT]-Audit-Log-取込ワーカー.md
+009,[DATA] PostgreSQL スキーマ・マイグレーション,M1: MVP,"type:task,area:data,priority:p1",P1,Data,Task,L,Medium,issue-bodies/009-[DATA]-PostgreSQL-スキーマ-マイグレーション.md
+010,[DATA] イベント正規化・冪等性・重複排除,M1: MVP,"type:task,area:data,area:backend,priority:p1",P1,Data,Task,M,Medium,issue-bodies/010-[DATA]-イベント正規化-冪等性-重複排除.md
+011,[API] Ingestion API と内部認証,M1: MVP,"type:feature,area:backend,area:security,priority:p1",P1,Backend,Feature,M,Medium,issue-bodies/011-[API]-Ingestion-API-と内部認証.md
+012,[API] 集計 API: メンバー・メッセージ・チャンネル・モデレーション,M1: MVP,"type:feature,area:backend,area:data,priority:p1",P1,Backend,Feature,L,Medium,issue-bodies/012-[API]-集計-API-メンバー-メッセージ-チャンネル-モデレーション.md
+013,[WEB] Discord OAuth2 ログインと Guild 選択,M1: MVP,"type:feature,area:web,area:security,priority:p1",P1,Web,Feature,M,Medium,issue-bodies/013-[WEB]-Discord-OAuth2-ログインと-Guild-選択.md
+014,[WEB] MVP ダッシュボード,M1: MVP,"type:feature,area:web,priority:p1",P1,Web,Feature,L,Medium,issue-bodies/014-[WEB]-MVP-ダッシュボード.md
+015,[WEB] ログ検索画面,M1: MVP,"type:feature,area:web,area:backend,priority:p1",P1,Web,Feature,L,Medium,issue-bodies/015-[WEB]-ログ検索画面.md
+016,[SEC] RBAC: Discord 権限/ロール連携,M2: Beta,"type:feature,area:security,area:web,priority:p2",P2,Security,Feature,M,High,issue-bodies/016-[SEC]-RBAC-Discord-権限-ロール連携.md
+017,[SEC] 監査ログ閲覧のアクセスログ,M2: Beta,"type:task,area:security,area:data,priority:p2,kind:privacy",P2,Security,Task,S,Medium,issue-bodies/017-[SEC]-監査ログ閲覧のアクセスログ.md
+018,[DATA] 日次集計ジョブと保持期間削除,M2: Beta,"type:task,area:data,priority:p2,kind:privacy",P2,Data,Task,M,Medium,issue-bodies/018-[DATA]-日次集計ジョブと保持期間削除.md
+019,[OBS] メトリクス・構造化ログ・アラート,M2: Beta,"type:task,area:devops,priority:p2,kind:observability",P2,DevOps,Task,M,Medium,issue-bodies/019-[OBS]-メトリクス-構造化ログ-アラート.md
+020,[QA] E2E テストとイベントリプレイテスト,M2: Beta,"type:task,area:qa,priority:p2",P2,QA,Task,M,Medium,issue-bodies/020-[QA]-E2E-テストとイベントリプレイテスト.md
+021,[PERF] 高流量 Guild 向けバッチ化・バックプレッシャー,M2: Beta,"type:task,area:backend,area:data,priority:p2",P2,Backend,Task,L,High,issue-bodies/021-[PERF]-高流量-Guild-向けバッチ化-バックプレッシャー.md
+022,[DOCS] 導入手順・運用者向けドキュメント,M2: Beta,"type:docs,area:docs,priority:p2",P2,Docs,Task,M,Low,issue-bodies/022-[DOCS]-導入手順-運用者向けドキュメント.md
+023,[EPIC] Production release,M3: Production,"type:epic,area:devops,priority:p1",P1,DevOps,Epic,XL,High,issue-bodies/023-[EPIC]-Production-release.md
+024,[DEVOPS] CI/CD・環境分離・Secret 管理,M3: Production,"type:task,area:devops,area:security,priority:p1",P1,DevOps,Task,L,High,issue-bodies/024-[DEVOPS]-CI-CD-環境分離-Secret-管理.md
+025,[DEVOPS] バックアップ/復旧設計,M3: Production,"type:task,area:devops,area:data,priority:p1",P1,DevOps,Task,M,High,issue-bodies/025-[DEVOPS]-バックアップ-復旧設計.md
+026,[SEC] セキュリティレビューと権限最小化,M3: Production,"type:task,area:security,priority:p0,risk:high",P0,Security,Task,L,High,issue-bodies/026-[SEC]-セキュリティレビューと権限最小化.md
+027,[FEATURE] Invite/流入経路分析,M3: Production,"type:feature,area:bot,area:web,priority:p3",P3,Bot,Feature,M,Medium,issue-bodies/027-[FEATURE]-Invite-流入経路分析.md
+028,[FEATURE] CSV/JSON エクスポート,M3: Production,"type:feature,area:backend,area:web,priority:p3,kind:privacy",P3,Backend,Feature,M,Medium,issue-bodies/028-[FEATURE]-CSV-JSON-エクスポート.md
+029,[FEATURE] Webhook/通知ルール,M3: Production,"type:feature,area:backend,area:web,priority:p3",P3,Backend,Feature,M,Medium,issue-bodies/029-[FEATURE]-Webhook-通知ルール.md

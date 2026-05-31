@@ -1,0 +1,173 @@
+{
+  "milestones": [
+    {
+      "title": "M0: 設計・基盤整備",
+      "description": "Project/Issue 運用、仕様確定、技術選定、データ分類を完了する。"
+    },
+    {
+      "title": "M1: MVP",
+      "description": "メタデータ収集、基本集計、ログ検索、管理者ダッシュボードを動かす。"
+    },
+    {
+      "title": "M2: Beta",
+      "description": "RBAC、保持期間削除、監査、負荷対策、E2E テストを加えて限定運用可能にする。"
+    },
+    {
+      "title": "M3: Production",
+      "description": "CI/CD、監視、バックアップ、運用ドキュメント、セキュリティレビューを完了する。"
+    }
+  ],
+  "labels": [
+    {
+      "name": "type:epic",
+      "description": "大きな機能単位・横断テーマ",
+      "color": "5319e7"
+    },
+    {
+      "name": "type:feature",
+      "description": "ユーザー価値を持つ機能",
+      "color": "0e8a16"
+    },
+    {
+      "name": "type:task",
+      "description": "実装・設定・調査タスク",
+      "color": "1d76db"
+    },
+    {
+      "name": "type:bug",
+      "description": "不具合",
+      "color": "d73a4a"
+    },
+    {
+      "name": "type:docs",
+      "description": "ドキュメント",
+      "color": "0075ca"
+    },
+    {
+      "name": "type:adr",
+      "description": "Architecture Decision Record",
+      "color": "c5def5"
+    },
+    {
+      "name": "area:bot",
+      "description": "Discord Bot / Gateway / Audit Log",
+      "color": "bfdadc"
+    },
+    {
+      "name": "area:backend",
+      "description": "API / worker / auth",
+      "color": "bfdadc"
+    },
+    {
+      "name": "area:data",
+      "description": "DB schema / aggregation / retention",
+      "color": "bfdadc"
+    },
+    {
+      "name": "area:web",
+      "description": "Dashboard frontend",
+      "color": "bfdadc"
+    },
+    {
+      "name": "area:security",
+      "description": "Security / privacy / authz",
+      "color": "ee0701"
+    },
+    {
+      "name": "area:devops",
+      "description": "CI/CD / infra / observability",
+      "color": "fbca04"
+    },
+    {
+      "name": "area:qa",
+      "description": "Testing / quality",
+      "color": "fbca04"
+    },
+    {
+      "name": "priority:p0",
+      "description": "ブロッカー。これがないと進行不可",
+      "color": "b60205"
+    },
+    {
+      "name": "priority:p1",
+      "description": "MVP 必須",
+      "color": "d93f0b"
+    },
+    {
+      "name": "priority:p2",
+      "description": "Beta までに必要",
+      "color": "fbca04"
+    },
+    {
+      "name": "priority:p3",
+      "description": "Production 後でもよい",
+      "color": "cfd3d7"
+    },
+    {
+      "name": "risk:high",
+      "description": "仕様・規約・負荷・セキュリティ上の不確実性が高い",
+      "color": "b60205"
+    },
+    {
+      "name": "kind:privacy",
+      "description": "個人データ・保持期間・同意に関係",
+      "color": "ee0701"
+    },
+    {
+      "name": "kind:observability",
+      "description": "監視・ログ・メトリクス",
+      "color": "7057ff"
+    },
+    {
+      "name": "kind:good-first-issue",
+      "description": "初回貢献向け",
+      "color": "7057ff"
+    }
+  ],
+  "fields": {
+    "Status": [
+      "Backlog",
+      "Ready",
+      "In progress",
+      "In review",
+      "Blocked",
+      "Done"
+    ],
+    "Priority": [
+      "P0",
+      "P1",
+      "P2",
+      "P3"
+    ],
+    "Area": [
+      "Bot",
+      "Backend",
+      "Data",
+      "Web",
+      "Security",
+      "DevOps",
+      "QA",
+      "Docs"
+    ],
+    "Type": [
+      "Epic",
+      "Feature",
+      "Task",
+      "Bug",
+      "Spike",
+      "ADR"
+    ],
+    "Size": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "Risk": [
+      "Low",
+      "Medium",
+      "High"
+    ]
+  }
+}

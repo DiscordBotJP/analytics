@@ -1,0 +1,520 @@
+[
+  {
+    "id": "001",
+    "title": "[M0] Project ボード・Issue テンプレート・ラベル整備",
+    "milestone": "M0: 設計・基盤整備",
+    "labels": [
+      "type:task",
+      "area:docs",
+      "priority:p0"
+    ],
+    "priority": "P0",
+    "area": "Docs",
+    "type": "Task",
+    "size": "S",
+    "risk": "Low",
+    "body": "    ## 目的\n    analytics リポジトリを GitHub Projects/Issues で開発管理できる状態にする。\n\n    ## スコープ\n    - Project v2 を作成する\n- Issue Forms を `.github/ISSUE_TEMPLATE` に追加する\n- ラベル、マイルストーン、Project fields を設定する\n- 初期 Issue を Project に登録する\n\n    ## 受け入れ条件\n    - [ ] Status / Priority / Area / Type / Size / Risk の Project fields が作成されている\n- [ ] Issue 作成時にテンプレートを選択できる\n- [ ] このバックログの Issue が登録されている\n- [ ] M0〜M3 のマイルストーンが設定されている\n\n    ## 依存関係\n    - なし\n\n    ## Project fields 推奨値\n    - **Status**: Ready\n- **Priority**: P0\n- **Area**: Docs\n- **Type**: Task\n- **Size**: S\n- **Risk**: Low\n\n    ## 備考\n    - 特になし\n",
+    "body_file": "issue-bodies/001-[M0]-Project-ボード-Issue-テンプレート-ラベル整備.md"
+  },
+  {
+    "id": "002",
+    "title": "[ADR] 技術スタックとデプロイ方式の確定",
+    "milestone": "M0: 設計・基盤整備",
+    "labels": [
+      "type:adr",
+      "area:backend",
+      "area:devops",
+      "priority:p0"
+    ],
+    "priority": "P0",
+    "area": "Backend",
+    "type": "ADR",
+    "size": "M",
+    "risk": "Medium",
+    "body": "    ## 目的\n    Bot、API、Dashboard、DB、Queue、デプロイ方式を明文化し、以降の Issue の前提を固定する。\n\n    ## スコープ\n    - TypeScript monorepo / Python / Go など候補比較\n- discord.js / discord.py など Bot ライブラリ比較\n- DB は PostgreSQL 単体、TimescaleDB、ClickHouse 併用の比較\n- ホスティング方式と Secret 管理方式の比較\n- ADR として `docs/adr/0001-tech-stack.md` に記録\n\n    ## 受け入れ条件\n    - [ ] 選定理由と不採用理由が ADR に記録されている\n- [ ] ローカル開発、staging、production の構成方針が決まっている\n- [ ] MVP で採用する最小構成が明示されている\n\n    ## 依存関係\n    - なし\n\n    ## Project fields 推奨値\n    - **Status**: Ready\n- **Priority**: P0\n- **Area**: Backend\n- **Type**: ADR\n- **Size**: M\n- **Risk**: Medium\n\n    ## 備考\n    推奨初期構成: TypeScript monorepo、discord.js v14、Fastify/NestJS、PostgreSQL、Redis/BullMQ、Next.js。\n",
+    "body_file": "issue-bodies/002-[ADR]-技術スタックとデプロイ方式の確定.md"
+  },
+  {
+    "id": "003",
+    "title": "[SEC] データ分類・保持期間・プライバシーポリシー確定",
+    "milestone": "M0: 設計・基盤整備",
+    "labels": [
+      "type:task",
+      "area:security",
+      "priority:p0",
+      "risk:high",
+      "kind:privacy"
+    ],
+    "priority": "P0",
+    "area": "Security",
+    "type": "Task",
+    "size": "M",
+    "risk": "High",
+    "body": "    ## 目的\n    収集する Discord データを分類し、保存可否、保持期間、閲覧権限、削除方針を決める。\n\n    ## スコープ\n    - データ分類表を作る: guild_id, user_id, channel_id, role_id, message_id, audit_log, message_content など\n- 既定でメッセージ本文は保存しない方針にする\n- raw events、aggregates、access logs の保持期間を決める\n- Guild 退会時・Bot 削除時の削除方針を定義する\n- プライバシーポリシー草案を `docs/privacy.md` に置く\n\n    ## 受け入れ条件\n    - [ ] データ分類表に保存可否・保持期間・マスキング方針がある\n- [ ] Message Content を使う場合の追加審査 Issue が切り出されている\n- [ ] 管理画面から保持期間設定を参照できる設計になっている\n- [ ] 運用者が説明できるプライバシーポリシー草案がある\n\n    ## 依存関係\n    - なし\n\n    ## Project fields 推奨値\n    - **Status**: Ready\n- **Priority**: P0\n- **Area**: Security\n- **Type**: Task\n- **Size**: M\n- **Risk**: High\n\n    ## 備考\n    MVP は本文・添付ファイル内容・DM を対象外にする。\n",
+    "body_file": "issue-bodies/003-[SEC]-データ分類-保持期間-プライバシーポリシー確定.md"
+  },
+  {
+    "id": "004",
+    "title": "[SPEC] 収集イベント一覧と権限/Intent マトリクス作成",
+    "milestone": "M0: 設計・基盤整備",
+    "labels": [
+      "type:task",
+      "area:bot",
+      "area:security",
+      "priority:p0"
+    ],
+    "priority": "P0",
+    "area": "Bot",
+    "type": "Task",
+    "size": "M",
+    "risk": "High",
+    "body": "    ## 目的\n    Discord Gateway Events、Audit Log、REST API のどれから何を取得するかを明確化する。\n\n    ## スコープ\n    - Guild/Member/Channel/Role/Message/Voice/Audit Log の収集イベント一覧を作る\n- 必要な Gateway Intents と Bot 権限を列挙する\n- Message Content が必要な機能を MVP から除外するか明示する\n- Rate limit と再試行方針を記載する\n\n    ## 受け入れ条件\n    - [ ] イベントごとに source、必要権限、保存項目、保持期間、MVP/Beta/将来が記載されている\n- [ ] 権限不足時の degrade 方針がある\n- [ ] テストイベントの fixtures 方針がある\n\n    ## 依存関係\n    - [SEC] データ分類・保持期間・プライバシーポリシー確定\n\n    ## Project fields 推奨値\n    - **Status**: Ready\n- **Priority**: P0\n- **Area**: Bot\n- **Type**: Task\n- **Size**: M\n- **Risk**: High\n\n    ## 備考\n    - 特になし\n",
+    "body_file": "issue-bodies/004-[SPEC]-収集イベント一覧と権限-Intent-マトリクス作成.md"
+  },
+  {
+    "id": "005",
+    "title": "[EPIC] Discord イベント収集 Bot",
+    "milestone": "M1: MVP",
+    "labels": [
+      "type:epic",
+      "area:bot",
+      "priority:p1"
+    ],
+    "priority": "P1",
+    "area": "Bot",
+    "type": "Epic",
+    "size": "XL",
+    "risk": "High",
+    "body": "    ## 目的\n    Discord サーバー運営に必要な統計・ログの元データを安全に収集する Bot を実装する。\n\n    ## スコープ\n    - Gateway 接続、再接続、sharding 対応\n- イベントメタデータの収集\n- Audit Log 取得\n- Ingestion API または Queue への投入\n- 権限不足・Intent 不足時の通知\n\n    ## 受け入れ条件\n    - [ ] MVP 対象イベントが staging guild で収集される\n- [ ] イベント投入が冪等で、再送しても重複しない\n- [ ] Bot token と秘密情報がログ出力されない\n- [ ] 運用者が必要権限を確認できる\n\n    ## 依存関係\n    - [SPEC] 収集イベント一覧と権限/Intent マトリクス作成\n\n    ## Project fields 推奨値\n    - **Status**: Backlog\n- **Priority**: P1\n- **Area**: Bot\n- **Type**: Epic\n- **Size**: XL\n- **Risk**: High\n\n    ## 備考\n    - 特になし\n",
+    "body_file": "issue-bodies/005-[EPIC]-Discord-イベント収集-Bot.md"
+  },
+  {
+    "id": "006",
+    "title": "[BOT] Gateway 接続・再接続・Shard 対応の基盤",
+    "milestone": "M1: MVP",
+    "labels": [
+      "type:task",
+      "area:bot",
+      "priority:p1"
+    ],
+    "priority": "P1",
+    "area": "Bot",
+    "type": "Task",
+    "size": "L",
+    "risk": "Medium",
+    "body": "    ## 目的\n    Discord Gateway からイベントを安定して受信する基盤を作る。\n\n    ## スコープ\n    - Bot の起動設定、Intents、healthcheck\n- reconnect/resume/session invalidation 対応\n- shard 数の設定と将来の horizontal scaling 方針\n- Gateway rate limit を踏まえた送信制御\n- 構造化ログを出力\n\n    ## 受け入れ条件\n    - [ ] staging guild で 24h 稼働して disconnect 復帰できる\n- [ ] 未処理例外でプロセスが落ちない\n- [ ] shard id/guild id/event type を含むログが出る\n- [ ] Gateway 接続状態を `/healthz` または metrics で確認できる\n\n    ## 依存関係\n    - [ADR] 技術スタックとデプロイ方式の確定\n- [SPEC] 収集イベント一覧と権限/Intent マトリクス作成\n\n    ## Project fields 推奨値\n    - **Status**: Backlog\n- **Priority**: P1\n- **Area**: Bot\n- **Type**: Task\n- **Size**: L\n- **Risk**: Medium\n\n    ## 備考\n    - 特になし\n",
+    "body_file": "issue-bodies/006-[BOT]-Gateway-接続-再接続-Shard-対応の基盤.md"
+  },
+  {
+    "id": "007",
+    "title": "[BOT] Guild/Member/Channel/Role/Message/Voice イベントのメタデータ収集",
+    "milestone": "M1: MVP",
+    "labels": [
+      "type:feature",
+      "area:bot",
+      "area:data",
+      "priority:p1",
+      "kind:privacy"
+    ],
+    "priority": "P1",
+    "area": "Bot",
+    "type": "Feature",
+    "size": "L",
+    "risk": "High",
+    "body": "    ## 目的\n    統計集計に必要な Discord イベントを本文なしで収集し、正規化する。\n\n    ## スコープ\n    - guild create/delete/update\n- member join/leave/update のメタデータ\n- channel/role create/update/delete\n- message create/update/delete のメタデータ: author_id, channel_id, attachments_count, embeds_count, mention_count など\n- voice state update から voice session を生成\n\n    ## 受け入れ条件\n    - [ ] message content を保存しない\n- [ ] 対象イベントが raw_events に保存される\n- [ ] message_id/user_id/channel_id/guild_id の型とマスキング方針が実装されている\n- [ ] voice join/leave から duration を計算できる\n- [ ] イベント fixture で単体テストできる\n\n    ## 依存関係\n    - [BOT] Gateway 接続・再接続・Shard 対応の基盤\n- [DATA] PostgreSQL スキーマ・マイグレーション\n\n    ## Project fields 推奨値\n    - **Status**: Backlog\n- **Priority**: P1\n- **Area**: Bot\n- **Type**: Feature\n- **Size**: L\n- **Risk**: High\n\n    ## 備考\n    - 特になし\n",
+    "body_file": "issue-bodies/007-[BOT]-Guild-Member-Channel-Role-Message-Voice-イベントのメタデータ収集.md"
+  },
+  {
+    "id": "008",
+    "title": "[BOT] Audit Log 取込ワーカー",
+    "milestone": "M1: MVP",
+    "labels": [
+      "type:feature",
+      "area:bot",
+      "area:backend",
+      "priority:p1"
+    ],
+    "priority": "P1",
+    "area": "Bot",
+    "type": "Feature",
+    "size": "M",
+    "risk": "Medium",
+    "body": "    ## 目的\n    モデレーション・管理操作の記録として Discord Audit Log を取り込む。\n\n    ## スコープ\n    - guild ごとに audit log を差分取得する\n- entry_id による重複排除\n- ban/kick/timeout/role/channel 変更など MVP 対象 action_type を保存\n- 権限不足時の状態を guild settings に記録\n- reason は保存可否をデータ分類方針に合わせる\n\n    ## 受け入れ条件\n    - [ ] Audit Log の既取得 cursor を保持する\n- [ ] 重複保存されない\n- [ ] 権限不足時にダッシュボードで警告できる状態になる\n- [ ] rate limit に従って retry/backoff される\n\n    ## 依存関係\n    - [SPEC] 収集イベント一覧と権限/Intent マトリクス作成\n- [DATA] PostgreSQL スキーマ・マイグレーション\n\n    ## Project fields 推奨値\n    - **Status**: Backlog\n- **Priority**: P1\n- **Area**: Bot\n- **Type**: Feature\n- **Size**: M\n- **Risk**: Medium\n\n    ## 備考\n    - 特になし\n",
+    "body_file": "issue-bodies/008-[BOT]-Audit-Log-取込ワーカー.md"
+  },
+  {
+    "id": "009",
+    "title": "[DATA] PostgreSQL スキーマ・マイグレーション",
+    "milestone": "M1: MVP",
+    "labels": [
+      "type:task",
+      "area:data",
+      "priority:p1"
+    ],
+    "priority": "P1",
+    "area": "Data",
+    "type": "Task",
+    "size": "L",
+    "risk": "Medium",
+    "body": "    ## 目的\n    raw events、audit logs、aggregates、settings、auth に必要な DB スキーマを作る。\n\n    ## スコープ\n    - guilds/guild_settings\n- raw_events partitioned by occurred_at\n- audit_log_entries\n- message_events / voice_sessions\n- daily_guild_metrics / daily_channel_metrics\n- oauth_accounts / dashboard_access_logs\n- indexes と migration pipeline\n\n    ## 受け入れ条件\n    - [ ] ローカル環境で migration up/down が動く\n- [ ] 主要クエリに index がある\n- [ ] raw_events は時系列削除しやすい構造になっている\n- [ ] ERD または schema doc が `docs/data-model.md` にある\n\n    ## 依存関係\n    - [ADR] 技術スタックとデプロイ方式の確定\n- [SEC] データ分類・保持期間・プライバシーポリシー確定\n\n    ## Project fields 推奨値\n    - **Status**: Backlog\n- **Priority**: P1\n- **Area**: Data\n- **Type**: Task\n- **Size**: L\n- **Risk**: Medium\n\n    ## 備考\n    - 特になし\n",
+    "body_file": "issue-bodies/009-[DATA]-PostgreSQL-スキーマ-マイグレーション.md"
+  },
+  {
+    "id": "010",
+    "title": "[DATA] イベント正規化・冪等性・重複排除",
+    "milestone": "M1: MVP",
+    "labels": [
+      "type:task",
+      "area:data",
+      "area:backend",
+      "priority:p1"
+    ],
+    "priority": "P1",
+    "area": "Data",
+    "type": "Task",
+    "size": "M",
+    "risk": "Medium",
+    "body": "    ## 目的\n    Gateway/API 再送や worker retry で重複が発生しても統計が壊れないようにする。\n\n    ## スコープ\n    - dedupe_key の仕様を定義\n- raw_events unique constraint\n- event normalizer layer\n- retry-safe な upsert\n- invalid event の dead-letter 設計\n\n    ## 受け入れ条件\n    - [ ] 同一 fixture を複数回流しても raw/event metrics が重複しない\n- [ ] dedupe_key の設計がドキュメント化されている\n- [ ] 不正 payload を隔離できる\n- [ ] worker retry のテストがある\n\n    ## 依存関係\n    - [DATA] PostgreSQL スキーマ・マイグレーション\n\n    ## Project fields 推奨値\n    - **Status**: Backlog\n- **Priority**: P1\n- **Area**: Data\n- **Type**: Task\n- **Size**: M\n- **Risk**: Medium\n\n    ## 備考\n    - 特になし\n",
+    "body_file": "issue-bodies/010-[DATA]-イベント正規化-冪等性-重複排除.md"
+  },
+  {
+    "id": "011",
+    "title": "[API] Ingestion API と内部認証",
+    "milestone": "M1: MVP",
+    "labels": [
+      "type:feature",
+      "area:backend",
+      "area:security",
+      "priority:p1"
+    ],
+    "priority": "P1",
+    "area": "Backend",
+    "type": "Feature",
+    "size": "M",
+    "risk": "Medium",
+    "body": "    ## 目的\n    Bot/worker からイベントを安全に受け取る内部 API または queue interface を実装する。\n\n    ## スコープ\n    - POST /internal/events または queue producer/consumer interface\n- service token / mTLS / private network のいずれかで内部認証\n- payload validation\n- rate limit / body size limit\n- dead-letter queue\n\n    ## 受け入れ条件\n    - [ ] 未認証リクエストが拒否される\n- [ ] schema validation エラーが監視可能\n- [ ] 正常イベントが raw_events に保存される\n- [ ] 大量投入時にバックプレッシャーが働く\n\n    ## 依存関係\n    - [DATA] イベント正規化・冪等性・重複排除\n\n    ## Project fields 推奨値\n    - **Status**: Backlog\n- **Priority**: P1\n- **Area**: Backend\n- **Type**: Feature\n- **Size**: M\n- **Risk**: Medium\n\n    ## 備考\n    - 特になし\n",
+    "body_file": "issue-bodies/011-[API]-Ingestion-API-と内部認証.md"
+  },
+  {
+    "id": "012",
+    "title": "[API] 集計 API: メンバー・メッセージ・チャンネル・モデレーション",
+    "milestone": "M1: MVP",
+    "labels": [
+      "type:feature",
+      "area:backend",
+      "area:data",
+      "priority:p1"
+    ],
+    "priority": "P1",
+    "area": "Backend",
+    "type": "Feature",
+    "size": "L",
+    "risk": "Medium",
+    "body": "    ## 目的\n    Dashboard が表示する MVP 統計の読み取り API を実装する。\n\n    ## スコープ\n    - GET /guilds/:id/metrics/overview\n- GET /guilds/:id/metrics/members\n- GET /guilds/:id/metrics/channels\n- GET /guilds/:id/metrics/moderation\n- from/to/granularity filters\n- cache headers or server-side cache\n\n    ## 受け入れ条件\n    - [ ] guild 権限がないユーザーは 403\n- [ ] MVP dashboard に必要な指標を返す\n- [ ] 日次・時間別集計の最低限の粒度を返せる\n- [ ] N+1 クエリがない\n\n    ## 依存関係\n    - [DATA] PostgreSQL スキーマ・マイグレーション\n- [WEB] Discord OAuth2 ログインと Guild 選択\n\n    ## Project fields 推奨値\n    - **Status**: Backlog\n- **Priority**: P1\n- **Area**: Backend\n- **Type**: Feature\n- **Size**: L\n- **Risk**: Medium\n\n    ## 備考\n    - 特になし\n",
+    "body_file": "issue-bodies/012-[API]-集計-API-メンバー-メッセージ-チャンネル-モデレーション.md"
+  },
+  {
+    "id": "013",
+    "title": "[WEB] Discord OAuth2 ログインと Guild 選択",
+    "milestone": "M1: MVP",
+    "labels": [
+      "type:feature",
+      "area:web",
+      "area:security",
+      "priority:p1"
+    ],
+    "priority": "P1",
+    "area": "Web",
+    "type": "Feature",
+    "size": "M",
+    "risk": "Medium",
+    "body": "    ## 目的\n    運営者が Discord アカウントでログインし、管理可能な Guild を選択できるようにする。\n\n    ## スコープ\n    - OAuth2 identify/guilds scopes\n- session management\n- guild list と bot installed 状態表示\n- 権限チェック: owner / administrator / manage_guild など\n- ログアウト\n\n    ## 受け入れ条件\n    - [ ] ログイン後、自分が管理可能な guild だけ表示される\n- [ ] Bot 未導入 guild には導入 CTA を表示する\n- [ ] CSRF/session fixation 対策がある\n- [ ] 権限不足時は 403 と説明を出す\n\n    ## 依存関係\n    - [SEC] データ分類・保持期間・プライバシーポリシー確定\n\n    ## Project fields 推奨値\n    - **Status**: Backlog\n- **Priority**: P1\n- **Area**: Web\n- **Type**: Feature\n- **Size**: M\n- **Risk**: Medium\n\n    ## 備考\n    - 特になし\n",
+    "body_file": "issue-bodies/013-[WEB]-Discord-OAuth2-ログインと-Guild-選択.md"
+  },
+  {
+    "id": "014",
+    "title": "[WEB] MVP ダッシュボード",
+    "milestone": "M1: MVP",
+    "labels": [
+      "type:feature",
+      "area:web",
+      "priority:p1"
+    ],
+    "priority": "P1",
+    "area": "Web",
+    "type": "Feature",
+    "size": "L",
+    "risk": "Medium",
+    "body": "    ## 目的\n    Discord 運営者がサーバー状況を把握できる基本ダッシュボードを作る。\n\n    ## スコープ\n    - Overview cards: total members, joins, leaves, active users, messages, moderation actions\n- time-series chart\n- channel activity ranking\n- member growth chart\n- 権限/Intent 不足 warning panel\n- 期間フィルタ\n\n    ## 受け入れ条件\n    - [ ] MVP 集計 API の値が表示される\n- [ ] データなし状態が破綻しない\n- [ ] mobile 幅でも最低限閲覧できる\n- [ ] 権限不足/データ収集中/エラー状態を区別して表示する\n\n    ## 依存関係\n    - [API] 集計 API: メンバー・メッセージ・チャンネル・モデレーション\n- [WEB] Discord OAuth2 ログインと Guild 選択\n\n    ## Project fields 推奨値\n    - **Status**: Backlog\n- **Priority**: P1\n- **Area**: Web\n- **Type**: Feature\n- **Size**: L\n- **Risk**: Medium\n\n    ## 備考\n    - 特になし\n",
+    "body_file": "issue-bodies/014-[WEB]-MVP-ダッシュボード.md"
+  },
+  {
+    "id": "015",
+    "title": "[WEB] ログ検索画面",
+    "milestone": "M1: MVP",
+    "labels": [
+      "type:feature",
+      "area:web",
+      "area:backend",
+      "priority:p1"
+    ],
+    "priority": "P1",
+    "area": "Web",
+    "type": "Feature",
+    "size": "L",
+    "risk": "Medium",
+    "body": "    ## 目的\n    運営上の確認・監査に使うイベントログ検索 UI と API を作る。\n\n    ## スコープ\n    - 期間、event_type、actor、target、channel filters\n- Audit Log と raw event の統合表示\n- ページネーション\n- CSV export は別 Issue で扱う\n- 閲覧履歴を dashboard_access_logs に記録\n\n    ## 受け入れ条件\n    - [ ] 権限がある guild のログのみ検索できる\n- [ ] ページングが安定している\n- [ ] message content を表示しない\n- [ ] ログ閲覧がアクセスログに残る\n- [ ] 検索条件が URL に反映される\n\n    ## 依存関係\n    - [API] 集計 API: メンバー・メッセージ・チャンネル・モデレーション\n- [SEC] 監査ログ閲覧のアクセスログ\n\n    ## Project fields 推奨値\n    - **Status**: Backlog\n- **Priority**: P1\n- **Area**: Web\n- **Type**: Feature\n- **Size**: L\n- **Risk**: Medium\n\n    ## 備考\n    - 特になし\n",
+    "body_file": "issue-bodies/015-[WEB]-ログ検索画面.md"
+  },
+  {
+    "id": "016",
+    "title": "[SEC] RBAC: Discord 権限/ロール連携",
+    "milestone": "M2: Beta",
+    "labels": [
+      "type:feature",
+      "area:security",
+      "area:web",
+      "priority:p2"
+    ],
+    "priority": "P2",
+    "area": "Security",
+    "type": "Feature",
+    "size": "M",
+    "risk": "High",
+    "body": "    ## 目的\n    Dashboard の閲覧/設定変更/ログ検索権限を Discord 側の権限や設定ロールと連携する。\n\n    ## スコープ\n    - Owner/Admin/Manage Guild の既定ポリシー\n- 許可ロール ID の追加設定\n- read_metrics/read_logs/manage_settings の権限分離\n- 権限判定キャッシュと失効\n- 権限変更時の反映方針\n\n    ## 受け入れ条件\n    - [ ] 権限なしユーザーが metrics/logs/settings にアクセスできない\n- [ ] 権限判定がテストされている\n- [ ] 設定ロールを UI から確認できる\n- [ ] 監査対象操作が記録される\n\n    ## 依存関係\n    - [WEB] Discord OAuth2 ログインと Guild 選択\n\n    ## Project fields 推奨値\n    - **Status**: Backlog\n- **Priority**: P2\n- **Area**: Security\n- **Type**: Feature\n- **Size**: M\n- **Risk**: High\n\n    ## 備考\n    - 特になし\n",
+    "body_file": "issue-bodies/016-[SEC]-RBAC-Discord-権限-ロール連携.md"
+  },
+  {
+    "id": "017",
+    "title": "[SEC] 監査ログ閲覧のアクセスログ",
+    "milestone": "M2: Beta",
+    "labels": [
+      "type:task",
+      "area:security",
+      "area:data",
+      "priority:p2",
+      "kind:privacy"
+    ],
+    "priority": "P2",
+    "area": "Security",
+    "type": "Task",
+    "size": "S",
+    "risk": "Medium",
+    "body": "    ## 目的\n    誰がどの Guild の統計・ログを閲覧したかを記録し、不正利用の調査に使えるようにする。\n\n    ## スコープ\n    - dashboard_access_logs schema\n- metrics/logs/settings のアクセス記録\n- 個人データを含む検索条件のマスキング\n- 閲覧ログの保持期間\n- 管理者向け閲覧履歴 API は将来 Issue に分離\n\n    ## 受け入れ条件\n    - [ ] logs search 実行が access_logs に記録される\n- [ ] 保存する検索条件に過剰な個人情報が含まれない\n- [ ] 保持期間削除ジョブの対象になっている\n\n    ## 依存関係\n    - [DATA] PostgreSQL スキーマ・マイグレーション\n\n    ## Project fields 推奨値\n    - **Status**: Backlog\n- **Priority**: P2\n- **Area**: Security\n- **Type**: Task\n- **Size**: S\n- **Risk**: Medium\n\n    ## 備考\n    - 特になし\n",
+    "body_file": "issue-bodies/017-[SEC]-監査ログ閲覧のアクセスログ.md"
+  },
+  {
+    "id": "018",
+    "title": "[DATA] 日次集計ジョブと保持期間削除",
+    "milestone": "M2: Beta",
+    "labels": [
+      "type:task",
+      "area:data",
+      "priority:p2",
+      "kind:privacy"
+    ],
+    "priority": "P2",
+    "area": "Data",
+    "type": "Task",
+    "size": "M",
+    "risk": "Medium",
+    "body": "    ## 目的\n    raw events から日次集計を作成し、保持期間を過ぎたデータを削除する。\n\n    ## スコープ\n    - hourly/daily aggregation job\n- raw_events retention purge\n- aggregates retention policy\n- guild 別 retention settings\n- 削除ジョブの dry-run とログ\n\n    ## 受け入れ条件\n    - [ ] 過去データから日次集計が再生成できる\n- [ ] 保持期間切れ raw_events が削除される\n- [ ] 削除件数が metrics/log に出る\n- [ ] guild ごとの設定を尊重する\n\n    ## 依存関係\n    - [DATA] PostgreSQL スキーマ・マイグレーション\n- [SEC] データ分類・保持期間・プライバシーポリシー確定\n\n    ## Project fields 推奨値\n    - **Status**: Backlog\n- **Priority**: P2\n- **Area**: Data\n- **Type**: Task\n- **Size**: M\n- **Risk**: Medium\n\n    ## 備考\n    - 特になし\n",
+    "body_file": "issue-bodies/018-[DATA]-日次集計ジョブと保持期間削除.md"
+  },
+  {
+    "id": "019",
+    "title": "[OBS] メトリクス・構造化ログ・アラート",
+    "milestone": "M2: Beta",
+    "labels": [
+      "type:task",
+      "area:devops",
+      "priority:p2",
+      "kind:observability"
+    ],
+    "priority": "P2",
+    "area": "DevOps",
+    "type": "Task",
+    "size": "M",
+    "risk": "Medium",
+    "body": "    ## 目的\n    Bot/API/worker/dashboard の稼働状況を監視できるようにする。\n\n    ## スコープ\n    - Prometheus/OpenTelemetry などの採用\n- Gateway connected shards\n- events received/processed/failed\n- queue length/dead-letter\n- API latency/error rate\n- DB slow query\n- alert rules\n\n    ## 受け入れ条件\n    - [ ] 主要メトリクスが staging で取得できる\n- [ ] dead-letter 増加時にアラートできる\n- [ ] dashboard/API の p95 latency が見える\n- [ ] runbook に障害時対応がある\n\n    ## 依存関係\n    - [API] Ingestion API と内部認証\n- [BOT] Gateway 接続・再接続・Shard 対応の基盤\n\n    ## Project fields 推奨値\n    - **Status**: Backlog\n- **Priority**: P2\n- **Area**: DevOps\n- **Type**: Task\n- **Size**: M\n- **Risk**: Medium\n\n    ## 備考\n    - 特になし\n",
+    "body_file": "issue-bodies/019-[OBS]-メトリクス-構造化ログ-アラート.md"
+  },
+  {
+    "id": "020",
+    "title": "[QA] E2E テストとイベントリプレイテスト",
+    "milestone": "M2: Beta",
+    "labels": [
+      "type:task",
+      "area:qa",
+      "priority:p2"
+    ],
+    "priority": "P2",
+    "area": "QA",
+    "type": "Task",
+    "size": "M",
+    "risk": "Medium",
+    "body": "    ## 目的\n    Gateway event fixture から DB、集計 API、UI 表示までの整合性を検証する。\n\n    ## スコープ\n    - fixture event corpus\n- event replay CLI\n- DB snapshot assertion\n- API contract tests\n- dashboard smoke tests\n- 権限別 E2E\n\n    ## 受け入れ条件\n    - [ ] fixture を replay すると期待した metrics が出る\n- [ ] 重複 replay しても統計が増えない\n- [ ] 権限なしアクセスが拒否される\n- [ ] CI で最低限のテストが走る\n\n    ## 依存関係\n    - [DATA] イベント正規化・冪等性・重複排除\n- [WEB] MVP ダッシュボード\n\n    ## Project fields 推奨値\n    - **Status**: Backlog\n- **Priority**: P2\n- **Area**: QA\n- **Type**: Task\n- **Size**: M\n- **Risk**: Medium\n\n    ## 備考\n    - 特になし\n",
+    "body_file": "issue-bodies/020-[QA]-E2E-テストとイベントリプレイテスト.md"
+  },
+  {
+    "id": "021",
+    "title": "[PERF] 高流量 Guild 向けバッチ化・バックプレッシャー",
+    "milestone": "M2: Beta",
+    "labels": [
+      "type:task",
+      "area:backend",
+      "area:data",
+      "priority:p2"
+    ],
+    "priority": "P2",
+    "area": "Backend",
+    "type": "Task",
+    "size": "L",
+    "risk": "High",
+    "body": "    ## 目的\n    大規模 Guild でイベント量が増えても取りこぼしや DB 過負荷を起こしにくい構成にする。\n\n    ## スコープ\n    - queue buffering\n- bulk insert\n- per-guild throttling\n- backpressure policy\n- load test scenario\n- DB partitioning/index review\n\n    ## 受け入れ条件\n    - [ ] 想定イベント量の load test 結果が記録される\n- [ ] bulk insert により DB 書き込み効率が改善する\n- [ ] queue 遅延時の degrade 方針がある\n- [ ] SLO/SLA ではなく MVP/Beta の運用品質目標が文書化される\n\n    ## 依存関係\n    - [API] Ingestion API と内部認証\n- [OBS] メトリクス・構造化ログ・アラート\n\n    ## Project fields 推奨値\n    - **Status**: Backlog\n- **Priority**: P2\n- **Area**: Backend\n- **Type**: Task\n- **Size**: L\n- **Risk**: High\n\n    ## 備考\n    - 特になし\n",
+    "body_file": "issue-bodies/021-[PERF]-高流量-Guild-向けバッチ化-バックプレッシャー.md"
+  },
+  {
+    "id": "022",
+    "title": "[DOCS] 導入手順・運用者向けドキュメント",
+    "milestone": "M2: Beta",
+    "labels": [
+      "type:docs",
+      "area:docs",
+      "priority:p2"
+    ],
+    "priority": "P2",
+    "area": "Docs",
+    "type": "Task",
+    "size": "M",
+    "risk": "Low",
+    "body": "    ## 目的\n    Discord サーバー運営者が Bot 導入、権限設定、統計閲覧、データ削除方針を理解できるドキュメントを作る。\n\n    ## スコープ\n    - Bot invite 手順\n- 必要権限と Intent\n- 収集されるデータ/されないデータ\n- Dashboard の見方\n- トラブルシュート\n- プライバシーポリシーへのリンク\n\n    ## 受け入れ条件\n    - [ ] README から導入手順に到達できる\n- [ ] 権限不足時の対処が書かれている\n- [ ] message content を保存しないことが明記されている\n- [ ] 管理者向け FAQ がある\n\n    ## 依存関係\n    - [SEC] データ分類・保持期間・プライバシーポリシー確定\n- [WEB] MVP ダッシュボード\n\n    ## Project fields 推奨値\n    - **Status**: Backlog\n- **Priority**: P2\n- **Area**: Docs\n- **Type**: Task\n- **Size**: M\n- **Risk**: Low\n\n    ## 備考\n    - 特になし\n",
+    "body_file": "issue-bodies/022-[DOCS]-導入手順-運用者向けドキュメント.md"
+  },
+  {
+    "id": "023",
+    "title": "[EPIC] Production release",
+    "milestone": "M3: Production",
+    "labels": [
+      "type:epic",
+      "area:devops",
+      "priority:p1"
+    ],
+    "priority": "P1",
+    "area": "DevOps",
+    "type": "Epic",
+    "size": "XL",
+    "risk": "High",
+    "body": "    ## 目的\n    限定運用から本番運用に移行できる品質・監視・復旧手順を整える。\n\n    ## スコープ\n    - CI/CD\n- 環境分離\n- Secret 管理\n- 監視/アラート\n- バックアップ/復旧\n- セキュリティレビュー\n- 運用 Runbook\n\n    ## 受け入れ条件\n    - [ ] staging と production が分離されている\n- [ ] rollback 手順がある\n- [ ] DB backup/restore が検証されている\n- [ ] セキュリティレビューが完了している\n\n    ## 依存関係\n    - [QA] E2E テストとイベントリプレイテスト\n- [OBS] メトリクス・構造化ログ・アラート\n\n    ## Project fields 推奨値\n    - **Status**: Backlog\n- **Priority**: P1\n- **Area**: DevOps\n- **Type**: Epic\n- **Size**: XL\n- **Risk**: High\n\n    ## 備考\n    - 特になし\n",
+    "body_file": "issue-bodies/023-[EPIC]-Production-release.md"
+  },
+  {
+    "id": "024",
+    "title": "[DEVOPS] CI/CD・環境分離・Secret 管理",
+    "milestone": "M3: Production",
+    "labels": [
+      "type:task",
+      "area:devops",
+      "area:security",
+      "priority:p1"
+    ],
+    "priority": "P1",
+    "area": "DevOps",
+    "type": "Task",
+    "size": "L",
+    "risk": "High",
+    "body": "    ## 目的\n    安全に継続デプロイできる pipeline と環境分離を整備する。\n\n    ## スコープ\n    - CI: lint/test/build\n- CD: staging deploy / production approval\n- migration 実行方針\n- Secret manager\n- 環境変数 schema\n- 依存関係脆弱性チェック\n\n    ## 受け入れ条件\n    - [ ] main merge で staging に自動デプロイされる\n- [ ] production deploy は承認制\n- [ ] Bot token/API secret が GitHub Actions log に出ない\n- [ ] migration 失敗時の rollback 方針がある\n\n    ## 依存関係\n    - [ADR] 技術スタックとデプロイ方式の確定\n\n    ## Project fields 推奨値\n    - **Status**: Backlog\n- **Priority**: P1\n- **Area**: DevOps\n- **Type**: Task\n- **Size**: L\n- **Risk**: High\n\n    ## 備考\n    - 特になし\n",
+    "body_file": "issue-bodies/024-[DEVOPS]-CI-CD-環境分離-Secret-管理.md"
+  },
+  {
+    "id": "025",
+    "title": "[DEVOPS] バックアップ/復旧設計",
+    "milestone": "M3: Production",
+    "labels": [
+      "type:task",
+      "area:devops",
+      "area:data",
+      "priority:p1"
+    ],
+    "priority": "P1",
+    "area": "DevOps",
+    "type": "Task",
+    "size": "M",
+    "risk": "High",
+    "body": "    ## 目的\n    DB 障害や誤削除から復旧できる最低限の運用手順を作る。\n\n    ## スコープ\n    - PostgreSQL backup schedule\n- point-in-time recovery 可否\n- restore rehearsal\n- retention purge との整合性\n- RPO/RTO 目標\n- バックアップ暗号化\n\n    ## 受け入れ条件\n    - [ ] restore rehearsal の記録がある\n- [ ] RPO/RTO 目標が文書化されている\n- [ ] バックアップに不要な長期個人データが残り続けない\n- [ ] 障害時 Runbook がある\n\n    ## 依存関係\n    - [DATA] 日次集計ジョブと保持期間削除\n\n    ## Project fields 推奨値\n    - **Status**: Backlog\n- **Priority**: P1\n- **Area**: DevOps\n- **Type**: Task\n- **Size**: M\n- **Risk**: High\n\n    ## 備考\n    - 特になし\n",
+    "body_file": "issue-bodies/025-[DEVOPS]-バックアップ-復旧設計.md"
+  },
+  {
+    "id": "026",
+    "title": "[SEC] セキュリティレビューと権限最小化",
+    "milestone": "M3: Production",
+    "labels": [
+      "type:task",
+      "area:security",
+      "priority:p0",
+      "risk:high"
+    ],
+    "priority": "P0",
+    "area": "Security",
+    "type": "Task",
+    "size": "L",
+    "risk": "High",
+    "body": "    ## 目的\n    本番公開前に権限、データ、認証、Secret、ログの安全性を確認する。\n\n    ## スコープ\n    - Bot permissions review\n- OAuth scopes review\n- Dashboard auth/authz review\n- Secret exposure review\n- message content 非保存の確認\n- access log/retention 確認\n- dependency vulnerability check\n\n    ## 受け入れ条件\n    - [ ] レビュー結果が Issue または docs/security-review.md に記録されている\n- [ ] P0/P1 指摘が解消されている\n- [ ] 不要な Bot 権限が外されている\n- [ ] 公開ドキュメントと実装が一致している\n\n    ## 依存関係\n    - [SEC] RBAC: Discord 権限/ロール連携\n- [DEVOPS] CI/CD・環境分離・Secret 管理\n\n    ## Project fields 推奨値\n    - **Status**: Backlog\n- **Priority**: P0\n- **Area**: Security\n- **Type**: Task\n- **Size**: L\n- **Risk**: High\n\n    ## 備考\n    - 特になし\n",
+    "body_file": "issue-bodies/026-[SEC]-セキュリティレビューと権限最小化.md"
+  },
+  {
+    "id": "027",
+    "title": "[FEATURE] Invite/流入経路分析",
+    "milestone": "M3: Production",
+    "labels": [
+      "type:feature",
+      "area:bot",
+      "area:web",
+      "priority:p3"
+    ],
+    "priority": "P3",
+    "area": "Bot",
+    "type": "Feature",
+    "size": "M",
+    "risk": "Medium",
+    "body": "    ## 目的\n    招待リンクごとの join 数や流入傾向を可視化する。\n\n    ## スコープ\n    - invite snapshot の取得\n- member join と invite uses 差分の紐付け\n- 権限不足時の degrade\n- dashboard chart\n- プライバシー説明の更新\n\n    ## 受け入れ条件\n    - [ ] 招待リンク別 join 数が表示される\n- [ ] 正確に判定できない場合は ambiguous として扱う\n- [ ] 必要権限がドキュメント化されている\n\n    ## 依存関係\n    - [BOT] Guild/Member/Channel/Role/Message/Voice イベントのメタデータ収集\n- [WEB] MVP ダッシュボード\n\n    ## Project fields 推奨値\n    - **Status**: Backlog\n- **Priority**: P3\n- **Area**: Bot\n- **Type**: Feature\n- **Size**: M\n- **Risk**: Medium\n\n    ## 備考\n    - 特になし\n",
+    "body_file": "issue-bodies/027-[FEATURE]-Invite-流入経路分析.md"
+  },
+  {
+    "id": "028",
+    "title": "[FEATURE] CSV/JSON エクスポート",
+    "milestone": "M3: Production",
+    "labels": [
+      "type:feature",
+      "area:backend",
+      "area:web",
+      "priority:p3",
+      "kind:privacy"
+    ],
+    "priority": "P3",
+    "area": "Backend",
+    "type": "Feature",
+    "size": "M",
+    "risk": "Medium",
+    "body": "    ## 目的\n    運営レポート作成用に統計と検索結果を CSV/JSON でエクスポートできるようにする。\n\n    ## スコープ\n    - metrics export\n- logs export\n- 権限チェック\n- row limit / async export\n- export audit log\n- 個人データを含む列の制御\n\n    ## 受け入れ条件\n    - [ ] 権限のない guild/export は拒否される\n- [ ] export 実行がアクセスログに残る\n- [ ] 大量 export は制限される\n- [ ] 個人データを含む列が明示されている\n\n    ## 依存関係\n    - [WEB] ログ検索画面\n- [SEC] RBAC: Discord 権限/ロール連携\n\n    ## Project fields 推奨値\n    - **Status**: Backlog\n- **Priority**: P3\n- **Area**: Backend\n- **Type**: Feature\n- **Size**: M\n- **Risk**: Medium\n\n    ## 備考\n    - 特になし\n",
+    "body_file": "issue-bodies/028-[FEATURE]-CSV-JSON-エクスポート.md"
+  },
+  {
+    "id": "029",
+    "title": "[FEATURE] Webhook/通知ルール",
+    "milestone": "M3: Production",
+    "labels": [
+      "type:feature",
+      "area:backend",
+      "area:web",
+      "priority:p3"
+    ],
+    "priority": "P3",
+    "area": "Backend",
+    "type": "Feature",
+    "size": "M",
+    "risk": "Medium",
+    "body": "    ## 目的\n    異常な join/leave 増加、モデレーション急増、Bot 権限不足などを Discord チャンネルへ通知する。\n\n    ## スコープ\n    - rule settings\n- threshold evaluation job\n- Discord webhook send\n- cooldown/dedup\n- notification history\n- test notification\n\n    ## 受け入れ条件\n    - [ ] 閾値超過時に指定 channel/webhook へ通知される\n- [ ] 通知スパムを防ぐ cooldown がある\n- [ ] 権限不足通知を出せる\n- [ ] 通知履歴を確認できる\n\n    ## 依存関係\n    - [OBS] メトリクス・構造化ログ・アラート\n- [WEB] MVP ダッシュボード\n\n    ## Project fields 推奨値\n    - **Status**: Backlog\n- **Priority**: P3\n- **Area**: Backend\n- **Type**: Feature\n- **Size**: M\n- **Risk**: Medium\n\n    ## 備考\n    - 特になし\n",
+    "body_file": "issue-bodies/029-[FEATURE]-Webhook-通知ルール.md"
+  }
+]
