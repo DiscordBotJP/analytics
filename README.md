@@ -35,4 +35,5 @@ python scripts/create_setup.py --repo DiscordBotJP/analytics
 - `docs/architecture.md`: アーキテクチャ
 - `docs/data-model.md`: データモデル
 - `docs/api.md`: API 草案
+- `docs/security-review.md`: セキュリティレビューと本番公開前チェックリスト
 - `scripts/create_setup.py`: labels / milestones / issues 作成補助スクリプト
