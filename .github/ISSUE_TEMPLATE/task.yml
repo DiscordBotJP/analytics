@@ -1,0 +1,96 @@
+name: Task
+description: Track implementation, setup, documentation, or research work.
+title: "[TASK] "
+labels:
+  - type:task
+body:
+  - type: textarea
+    id: purpose
+    attributes:
+      label: Purpose
+      description: What outcome this task should produce.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: Files, systems, or decisions included in this task.
+      placeholder: |
+        - 
+    validations:
+      required: true
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Out of scope
+      description: Explicit exclusions and boundaries.
+      placeholder: |
+        - 
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Bot
+        - Backend
+        - Data
+        - Web
+        - Security
+        - DevOps
+        - QA
+        - Docs
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - P0
+        - P1
+        - P2
+        - P3
+    validations:
+      required: true
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size
+      options:
+        - XS
+        - S
+        - M
+        - L
+        - XL
+    validations:
+      required: true
+  - type: dropdown
+    id: risk
+    attributes:
+      label: Risk
+      options:
+        - Low
+        - Medium
+        - High
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      value: |
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies
+      description: Linked issues, required ADRs, external approvals, or blocked inputs.
+      placeholder: |
+        - None
+    validations:
+      required: false

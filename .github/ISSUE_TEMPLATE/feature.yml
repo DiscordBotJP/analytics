@@ -1,0 +1,82 @@
+name: Feature
+description: Define user-facing or operator-facing product behavior.
+title: "[FEATURE] "
+labels:
+  - type:feature
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: User or operator problem this feature solves.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: Functional scope and expected behavior.
+      placeholder: |
+        - 
+    validations:
+      required: true
+  - type: textarea
+    id: data_privacy
+    attributes:
+      label: Data and privacy impact
+      description: Data collected, stored, exposed, exported, or deleted.
+      placeholder: No new personal data.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Bot
+        - Backend
+        - Data
+        - Web
+        - Security
+        - DevOps
+        - QA
+        - Docs
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - P0
+        - P1
+        - P2
+        - P3
+    validations:
+      required: true
+  - type: dropdown
+    id: risk
+    attributes:
+      label: Risk
+      options:
+        - Low
+        - Medium
+        - High
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      value: |
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies
+      placeholder: |
+        - None
+    validations:
+      required: false

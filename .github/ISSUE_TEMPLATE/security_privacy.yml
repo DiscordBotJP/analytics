@@ -1,0 +1,72 @@
+name: Security or Privacy
+description: Track privacy, authorization, retention, audit, or security review work.
+title: "[SEC] "
+labels:
+  - type:task
+  - area:security
+body:
+  - type: textarea
+    id: purpose
+    attributes:
+      label: Purpose
+      description: Security or privacy decision, control, or review needed.
+    validations:
+      required: true
+  - type: checkboxes
+    id: impact
+    attributes:
+      label: Impact area
+      options:
+        - label: Personal data or Discord identifiers
+        - label: Message content, attachments, or DMs
+        - label: Authorization or RBAC
+        - label: Retention, deletion, or export
+        - label: Secrets, tokens, or deployment environment
+        - label: Audit logs or operator access
+  - type: textarea
+    id: data_handling
+    attributes:
+      label: Data handling
+      description: Data stored, retention, masking, access rules, and deletion behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: controls
+    attributes:
+      label: Required controls
+      description: Validation, authz checks, logging, rate limits, review gates, or operational guardrails.
+      placeholder: |
+        - 
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - P0
+        - P1
+        - P2
+        - P3
+    validations:
+      required: true
+  - type: dropdown
+    id: risk
+    attributes:
+      label: Risk
+      options:
+        - Low
+        - Medium
+        - High
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      value: |
+        - [ ] Data classification and retention impact are documented.
+        - [ ] Required access checks are documented or implemented.
+        - [ ] Security/privacy residual risk is recorded.
+    validations:
+      required: true
