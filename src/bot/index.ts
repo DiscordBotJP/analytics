@@ -96,6 +96,7 @@ import {
 } from "@/lib/kpi-targets";
 import type { KpiTargetResult } from "@/lib/kpi-targets";
 import { sendGuildKpiTargetAlerts } from "@/lib/kpi-target-alerts";
+import { getGuildMediaKit, type CommunityMediaKit, type MediaKitHighlight, type MediaKitMetric } from "@/lib/media-kit";
 import { getGuildOperatingBrief, type OperatingBrief, type OperatingBriefItem } from "@/lib/operating-briefs";
 import { effectiveGuildPlan, getPlan } from "@/lib/plans";
 import {
@@ -131,7 +132,7 @@ import {
   type SavedViewSection,
 } from "@/lib/saved-views";
 import { getGuildSetupReadiness, SETUP_STATUS_LABELS, type GuildSetupReadiness } from "@/lib/setup-readiness";
-import { absoluteUrl, compactNumber, formatHours, startOfUtcDay } from "@/lib/utils";
+import { absoluteUrl, compactNumber, formatHours, percent, startOfUtcDay } from "@/lib/utils";
 
 const prisma = getPrisma();
 
@@ -312,6 +313,10 @@ client.on(Events.InteractionCreate, async (interaction) => {
 
   if (interaction.commandName === "brief") {
     await replyBrief(interaction);
+  }
+
+  if (interaction.commandName === "media-kit") {
+    await replyMediaKit(interaction);
   }
 
   if (interaction.commandName === "risks") {
@@ -1178,6 +1183,29 @@ async function replyBrief(interaction: ChatInputCommandInteraction) {
   }
 
   await interaction.editReply({ embeds: [operatingBriefEmbed(brief)] });
+}
+
+async function replyMediaKit(interaction: ChatInputCommandInteraction) {
+  if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
+    await interaction.reply({ ephemeral: true, content: "Manage Server 権限を持つメンバーのみ実行できます。" });
+    return;
+  }
+
+  await interaction.deferReply({ ephemeral: true });
+  const days = interaction.options.getInteger("days", false) ?? 30;
+  const mediaKit = await getGuildMediaKit(interaction.guildId!, days);
+
+  if (!mediaKit) {
+    await interaction.editReply("まだ分析データがありません。数分後にもう一度確認してください。");
+    return;
+  }
+
+  if (!mediaKit.allowed) {
+    await interaction.editReply("Community Media Kit は Pro 以上で利用できます。ダッシュボードの Billing からアップグレードしてください。");
+    return;
+  }
+
+  await interaction.editReply({ embeds: [mediaKitEmbed(mediaKit, interaction.guildId!)] });
 }
 
 async function replyRisks(interaction: ChatInputCommandInteraction) {
@@ -2648,6 +2676,85 @@ function operatingBriefStatusLabel(status: OperatingBriefItem["status"]) {
   if (status === "critical") return "Critical";
   if (status === "watch") return "Watch";
   return "Good";
+}
+
+function mediaKitEmbed(mediaKit: CommunityMediaKit, guildId: string) {
+  const strong = mediaKit.metrics.filter((metric) => metric.tone === "strong").length;
+  const watch = mediaKit.metrics.filter((metric) => metric.tone === "watch").length;
+  const color = strong >= 3 ? 0x2dd4bf : watch > 0 ? 0xf59e0b : 0x38bdf8;
+  const topChannels =
+    mediaKit.topChannels.length > 0
+      ? mediaKit.topChannels
+          .slice(0, 4)
+          .map((channel) => `#${truncateEmbedText(channel.name, 36)}: ${compactNumber(channel.messages)} messages · ${compactNumber(channel.activeMembers)} active`)
+          .join("\n")
+      : "No channel activity collected yet.";
+
+  return new EmbedBuilder()
+    .setTitle(`${mediaKit.guild.name} community media kit`)
+    .setDescription(`${mediaKit.headline}\n${mediaKit.summary}`)
+    .setURL(absoluteUrl(`/guild/${guildId}#media-kit`))
+    .setColor(color)
+    .addFields(
+      {
+        name: "Audience proof",
+        value: [
+          `${compactNumber(mediaKit.audience.members)} members`,
+          `${compactNumber(mediaKit.audience.activeMembers)} active`,
+          `${percent(mediaKit.audience.activeShare)} communicator share`,
+        ].join(" · "),
+        inline: false,
+      },
+      {
+        name: "Metrics",
+        value: mediaKitMetricList(mediaKit.metrics),
+        inline: false,
+      },
+      {
+        name: "Proof points",
+        value: mediaKitHighlightList(mediaKit.highlights),
+        inline: false,
+      },
+      {
+        name: "Top placements",
+        value: truncateEmbedText(topChannels, 1024),
+        inline: false,
+      },
+      {
+        name: "Partner angles",
+        value: truncateEmbedText(mediaKit.sponsorAngles.slice(0, 3).join("\n"), 1024),
+        inline: false,
+      },
+    )
+    .setFooter({ text: `${mediaKit.windowDays}d window · generated ${new Date(mediaKit.generatedAt).toLocaleString("ja-JP")} · content not stored` });
+}
+
+function mediaKitMetricList(metrics: MediaKitMetric[]) {
+  if (metrics.length === 0) return "No metrics available yet.";
+  return truncateEmbedText(
+    metrics
+      .slice(0, 6)
+      .map((metric) => `${mediaKitToneLabel(metric.tone)} · ${metric.label}: ${metric.value}\n${metric.detail}`)
+      .join("\n\n"),
+    1024,
+  );
+}
+
+function mediaKitHighlightList(highlights: MediaKitHighlight[]) {
+  if (highlights.length === 0) return "No proof points available yet.";
+  return truncateEmbedText(
+    highlights
+      .slice(0, 5)
+      .map((highlight) => `${mediaKitToneLabel(highlight.tone)} · ${highlight.title}\n${highlight.detail}`)
+      .join("\n\n"),
+    1024,
+  );
+}
+
+function mediaKitToneLabel(tone: MediaKitMetric["tone"]) {
+  if (tone === "strong") return "Proof";
+  if (tone === "watch") return "Watch";
+  return "Baseline";
 }
 
 function forecastEmbed(report: ForecastReport) {

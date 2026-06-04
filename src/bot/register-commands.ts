@@ -66,6 +66,19 @@ const commands = [
         .setRequired(false),
     ),
   new SlashCommandBuilder()
+    .setName("media-kit")
+    .setDescription("Pro community media kit を表示します")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .setDMPermission(false)
+    .addIntegerOption((option) =>
+      option
+        .setName("days")
+        .setDescription("Media Kit に使う分析期間")
+        .setMinValue(7)
+        .setMaxValue(1095)
+        .setRequired(false),
+    ),
+  new SlashCommandBuilder()
     .setName("risks")
     .setDescription("Pro retention risk report を表示します")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)

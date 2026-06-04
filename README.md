@@ -12,7 +12,7 @@ This implementation was restored from `discordbotjp-analytics-handoff-20260604.t
 - Bot invite URL generation with `bot applications.commands`
 - Discord bot ingestion for message metadata, voice sessions, member joins/leaves, and audit logs
 - Invite tracking for acquisition quality, activation, and D7 retention by invite code
-- Slash commands: `/analytics`, `/health`, `/insights`, `/playbooks`, `/forecast`, `/brief`, `/risks`, `/events`, `/roles`, `/segment`, `/moderation`, `/channel`, `/member`, `/cohort`, `/campaign`, `/annotation`, `/digest`, `/alerts`, `/backfill`, `/counters`, `/targets`, `/monitor`, `/snapshot`, `/view`, `/exports`, `/access`, `/setup`
+- Slash commands: `/analytics`, `/health`, `/insights`, `/playbooks`, `/forecast`, `/brief`, `/media-kit`, `/risks`, `/events`, `/roles`, `/segment`, `/moderation`, `/channel`, `/member`, `/cohort`, `/campaign`, `/annotation`, `/digest`, `/alerts`, `/backfill`, `/counters`, `/targets`, `/monitor`, `/snapshot`, `/view`, `/exports`, `/access`, `/setup`
 - Collection diagnostics for missing bot permissions, intent settings, invite sync, and audit log readiness
 - Setup Readiness score shared by WebApp and `/setup` so server admins can see the next operational fixes after install
 - Launch Readiness checks for Discord OAuth, Bot install, Stripe billing, policy URLs, scheduled jobs, monitoring, and production env state
@@ -22,6 +22,7 @@ This implementation was restored from `discordbotjp-analytics-handoff-20260604.t
 - Weekly comparison metrics for messages, active member-days, voice, joins, and moderation
 - Pro 7-day forecasts for messages, active members, voice, joins, and moderation risk from Web or `/forecast`
 - Pro Weekly Operating Briefs that combine forecasts, playbooks, retention risks, KPI targets, and custom monitors from Web, Web Settings delivery, or `/brief`
+- Pro Community Media Kit for sponsor, partner, creator, and internal reporting from Web or `/media-kit`, using metadata-only audience reach, communicator share, message pace, voice depth, retention, acquisition quality, peak timing, and top placement channels
 - Dashboard history window selector with plan-aware 7/30/90/365/1095 day options
 - Pro channel and member drilldowns with activity trend, top contributors, profile context, and channel mix
 - Pro retention cohort drilldowns for activation path, invite quality, role quality, first-action channels, and member-level D1/D7 status
@@ -256,6 +257,7 @@ The guild dashboard includes:
 - Growth Playbooks panel for prioritized operational recommendations with evidence, next steps, owner hints, and drilldown links
 - Forecasts panel for next-cycle activity, acquisition, voice, and moderation risk review
 - Weekly Operating Brief panel for a one-screen operating score, wins, risks, and next actions, with Web Settings send-now, Bot `/brief deliver:true`, and `pnpm briefs:send` delivery back to Discord
+- Community Media Kit panel for sponsor-ready audience proof, partner angles, placement channels, acquisition story, and privacy disclosures, mirrored by Bot `/media-kit`
 - Retention Risks panel for silent newcomers, inactive members, high-risk roles, risky invite campaigns, and operator next actions
 - Event Explorer panel for Business metadata-only event investigation across message, voice, audit, and operational events
 - Impact Reviews panel for measuring the 7-day before/after effect of annotations such as campaigns, incidents, events, releases, and moderation changes

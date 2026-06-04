@@ -33,6 +33,16 @@
 - Orbit / YellowWorm / CommunityOne の「何を直すべきか」訴求を、DiscordBotJp Analytics では Pro growth playbooks として実装した。WebApp と Bot `/playbooks` が同じルールエンジンを使い、activation、silent newcomer、D7 retention、invite campaign quality、channel concentration、role segment、weekly drop、moderation reason coverage から、根拠・次アクション・担当ヒント・drilldownリンクを返す。
 - OpenSearch / ClickHouse / Observability 系の「raw event と rollup の分離」を踏まえ、daily rollup rebuild を Web-visible diagnostics、Bot `/backfill daily-rollups`、`pnpm rollups:rebuild` へ追加した。message / voice / audit / invite attribution から channel/member/invite daily metrics を再構築し、Business 長期履歴や将来の外部BI連携で raw scan 依存を減らす土台にする。
 
+2026-06-05 再確認/実装追記:
+
+- Discord Application Commands docs では `applications.commands` scope、global/guild command、HTTP registration、guild command create rate limit が現行導線として再確認できる。Bot 側は引き続き slash command 中心で拡張する。
+- Discord privileged intents の最新ヘルプでは、Presence / Guild Members / Message Content が privileged intent として整理され、verified app は 75 servers 以上で申請が必要になる。Statora や一部競合の game/status activity は魅力的だが Presence に寄るため、初期の競争軸には置きすぎない。
+- Discord Server Insights は visitors / communicators / new member retention / weekly updates を運営者の標準語彙にしている。DiscordBotJp Analytics でも active member share を「communicator share」として外向きレポートに翻訳する。
+- Orbit は creator/community 向けに Media Kit をナビゲーション上の価値として打ち出している。CommunityOne / ServerLens も AI insights、forecasting、peak activity、channel growth、growth engine を訴求しており、単なる管理者向けダッシュボードより「報告・提案・外部共有」に転用できる成果物が有償価値になる。
+- YellowWorm は health score、retention、engagement depth、dead channel、quiet member、moderation を「member count is lying」の文脈で訴求している。DiscordBotJp Analytics は本文非保存を維持しながら、health / retention / activation / channel placement を sponsor-ready な言葉に変換する必要がある。
+- Server Ninja / Statora / Statbot 系は counters、leaderboards、voice、invite、game activity、history/API が強い。DiscordBotJp Analytics では既に stat counters、CSV/API、voice/invite、history window を持つため、次の差分として Community Media Kit を追加した。
+- 実装として Pro Community Media Kit を WebApp と Bot `/media-kit` に追加した。`buildCommunityMediaKit` が同じ GuildAnalytics から audience proof、communicator share、message pace、voice depth、activation、D7 retention、peak timing、top placement channels、acquisition story、privacy disclosures を生成する。スポンサー、クリエイター、パートナー、社内月次報告に使える外向きサマリーを、Message Content Intent なしで作る方針。
+
 ## 結論
 
 有償提供で勝ち筋を作るには、既存の「発言数グラフ」だけでは足りない。Discord の制約を前提に、以下を中核にする。
@@ -53,6 +63,7 @@
 | CommunityOne | engagement heatmap、role/channel performance、moderator tracking、topic/sentiment、XP/Quest、API | heatmap、moderation 指標、改善提案、API |
 | Statora | messages、voice、invites、growth、game activity、live dashboard/counters | voice と invite/growth を同じ画面に統合し、Discord内counterも提供 |
 | Orbit / YellowWorm / Pulse | health score、retention、onboarding funnel、AI insights、no message content stored | 「何を直すべきか」まで出す運営向け insight |
+| ServerLens / Server Ninja | Discord内で分かるAI insights、peak activity、widgets/counters、leaderboard、growth bot | WebだけでなくBotに戻す report、peak timing、placement候補、外向きMedia Kit |
 | Discord native Server Insights | member/message/visitor/channel/retention/invite の標準指標 | Native だけでは見えない cohort、segment、moderation、long history を補う |
 | Mixpanel / Amplitude / PostHog 系 | retention cohort、funnel、segmentation、self-serve 分析 | Discord を community product と見なし、activation/retention/funnel を導入 |
 | Loki / ClickHouse / OpenSearch 系 | 大量ログの保持、検索、時系列集計 | 将来の本番基盤では Atlas + ClickHouse などの分離を検討 |
@@ -106,6 +117,7 @@
 - 活動低下・チャンネル偏り・新規沈黙化などの自動 insight
 - 次の7日で悪化しそうな活動・流入・voice・moderationを早めに見せる forecasts。週次比較だけだと「起きた後」のレビューになり、予防運営の価値が弱い
 - forecasts、playbooks、retention risk、KPI target、custom monitor が別々の画面に散らばらず、定例運用の最初に wins / risks / actions として読める weekly operating brief。数字を読める人だけが使える状態だと有償SaaSとして定着しにくい
+- sponsor、creator、partner、社内報告へそのまま貼れる community media kit。運営改善だけでは予算化しづらい顧客にも、協賛価値・活性時間・配置チャンネル・獲得品質を説明できる成果物が必要
 - 新規だけでなく既存メンバーの離脱予兆。14日/30日以上のinactive streak、role単位、invite campaign単位で誰を戻すべきかが見えないと、運営改善SaaSとして弱い
 - insight を単発表示で終わらせず保存・dismiss・Bot から確認できる運用フロー
 - product analytics の goals/targets のように、health score、activation、retention、moderation quality に目標値を置き、現状との差分を運営者が毎週確認できること
@@ -156,6 +168,7 @@
 - Pro growth playbooks: Web と `/playbooks` で、検知された問題を「改善作戦」として提示。各playbookは優先度、根拠、対象metric、目標値、次ステップ、担当ヒント、Bot command hint、Web drilldownを持つ
 - Pro forecasts: Web と `/forecast` で次7日の activity / acquisition / voice / moderation を予測し、risk label、confidence、次アクションを返す。週次比較とplaybookの間に置くことで、起きた変化だけでなく起きそうな変化へ先回りできる
 - Pro weekly operating briefs: Web と `/brief` で forecasts、playbooks、retention risks、KPI targets、custom monitors を束ね、score、wins、risks、actions として返す。`/brief deliver:true` と `pnpm briefs:send` でDiscord運営チャンネルへ配信し、ダッシュボード横断の読み解きを定例運用の商品価値にする
+- Pro community media kit: Web と `/media-kit` で、members、active members、communicator share、message pace、voice depth、activation、D7 retention、peak timing、top placement channels、acquisition story、privacy disclosures を sponsor-ready な外向きサマリーにする。運営改善SaaSに加え、スポンサー/パートナー/社内報告に使える成果物として販売価値を広げる
 - Pro retention risks: Web、Business API、`/risks` で、silent newcomers、inactive members、role risk、campaign risk、recommended actions を表示し、既存メンバーの離脱予兆へ先回りできる
 - Pro stat counters: member count、active members、health score、7-day messages をDiscord channel nameへ反映。値が変わらない場合は更新せず、Discord API負荷を抑制
 - Pro KPI targets: health score、activation、D7 retention、moderation reason rate に目標値を設定し、Web と `/targets` で達成/未達と差分を確認。未達KPIは `/targets send-now` と `pnpm targets:send` でDiscordの運営チャンネルへ戻す
@@ -195,6 +208,8 @@
 - Statora: https://statora.net/
 - Orbit Analytics: https://orbitanalytics.io/
 - YellowWorm: https://yellowworm.io/
+- ServerLens: https://serverlens.co/
+- Server Ninja: https://server.ninja/
 - Discord Server Insights FAQ: https://support.discord.com/hc/en-us/articles/360032807371-Server-Insights-FAQ
 - Discord community Server Insights guide: https://discord.com/community/understanding-server-insights
 - OpenSearch Observability: https://opensearch.org/platform/observability/index.html

@@ -17,6 +17,7 @@ export type PlanDefinition = {
     anomalyAlerts: boolean;
     forecasts: boolean;
     operatingBriefs: boolean;
+    mediaKit: boolean;
     drilldowns: boolean;
     statCounters: boolean;
     kpiTargets: boolean;
@@ -57,6 +58,7 @@ export const PLANS: Record<GuildPlan, PlanDefinition> = {
       anomalyAlerts: false,
       forecasts: false,
       operatingBriefs: false,
+      mediaKit: false,
       drilldowns: false,
       statCounters: false,
       kpiTargets: false,
@@ -96,6 +98,7 @@ export const PLANS: Record<GuildPlan, PlanDefinition> = {
       anomalyAlerts: true,
       forecasts: true,
       operatingBriefs: true,
+      mediaKit: true,
       drilldowns: true,
       statCounters: true,
       kpiTargets: true,
@@ -135,6 +138,7 @@ export const PLANS: Record<GuildPlan, PlanDefinition> = {
       anomalyAlerts: true,
       forecasts: true,
       operatingBriefs: true,
+      mediaKit: true,
       drilldowns: true,
       statCounters: true,
       kpiTargets: true,

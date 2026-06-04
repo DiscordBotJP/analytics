@@ -67,6 +67,7 @@ import {
 } from "@/lib/forecasts";
 import { listGuildInviteCampaignPerformance, type InviteCampaignPerformance } from "@/lib/invite-campaigns";
 import { evaluateKpiTargets, KPI_TARGET_METRICS, KPI_TARGET_METRIC_IDS, type KpiTargetMetric, type KpiTargetResult } from "@/lib/kpi-targets";
+import { buildCommunityMediaKit, type CommunityMediaKit, type MediaKitHighlight, type MediaKitMetric } from "@/lib/media-kit";
 import { buildOperatingBrief, type OperatingBrief, type OperatingBriefItem, type OperatingBriefStatus } from "@/lib/operating-briefs";
 import { getPlan, PLANS } from "@/lib/plans";
 import {
@@ -294,6 +295,7 @@ export default async function GuildPage({
     customMonitorEvaluations,
     kpiTargets: kpiTargetResults,
   });
+  const mediaKit = buildCommunityMediaKit(analytics);
   const kpiTargetResultsByMetric = new Map(kpiTargetResults.map((result) => [result.metric, result]));
   const kpiCurrentValues = new Map(
     KPI_TARGET_METRIC_IDS.map((metric) => [metric, KPI_TARGET_METRICS[metric].value(analytics)]),
@@ -446,6 +448,8 @@ export default async function GuildPage({
         </section>
 
         <OperatingBriefPanel brief={operatingBrief} />
+
+        <MediaKitPanel mediaKit={mediaKit} />
 
         <SegmentFiltersPanel
           activeFilters={activeFilters}
@@ -919,6 +923,8 @@ export default async function GuildPage({
                   <ul className="mt-3 space-y-1 text-xs leading-5 text-[#aebec3]">
                     <li>{plan.limits.historyDays} 日履歴</li>
                     <li>{plan.limits.aiInsightsPerWeek} insights / week</li>
+                    <li>{plan.limits.operatingBriefs ? "Weekly operating briefs" : "Operating briefs locked"}</li>
+                    <li>{plan.limits.mediaKit ? "Community Media Kit" : "Media Kit locked"}</li>
                     <li>{plan.limits.drilldowns ? "Channel/member drilldowns" : "Drilldowns locked"}</li>
                     <li>{plan.limits.weeklyComparison ? "Weekly comparison" : "Weekly comparison locked"}</li>
                     <li>{plan.limits.reportSnapshots ? "Report snapshots" : "Snapshots locked"}</li>
@@ -1358,6 +1364,184 @@ function OperatingBriefPanel({ brief }: { brief: OperatingBrief }) {
       )}
     </Panel>
   );
+}
+
+function MediaKitPanel({ mediaKit }: { mediaKit: CommunityMediaKit }) {
+  return (
+    <Panel id="media-kit" title="Community Media Kit">
+      {!mediaKit.allowed ? (
+        <Locked text="Community Media Kit is available on Pro and Business." />
+      ) : (
+        <div className="space-y-4">
+          <div className="grid gap-4 rounded-lg border border-white/10 bg-[#071012] p-4 lg:grid-cols-[1fr_260px]">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-md border border-teal-300/25 bg-teal-300/10 px-2 py-1 text-xs text-teal-100">
+                  Sponsor-ready
+                </span>
+                <span className="rounded-md border border-white/10 px-2 py-1 text-xs text-[#8fa3ad]">
+                  {mediaKit.windowDays}d window
+                </span>
+              </div>
+              <h3 className="mt-3 text-lg font-semibold text-[#e6f4f1]">{mediaKit.headline}</h3>
+              <p className="mt-2 text-sm leading-6 text-[#aebec3]">{mediaKit.summary}</p>
+              <p className="mt-3 text-xs text-[#8fa3ad]">
+                Generated {new Date(mediaKit.generatedAt).toLocaleString("ja-JP")} · Bot command <span className="font-mono text-[#c8d7d3]">/media-kit</span>
+              </p>
+            </div>
+            <div className="rounded-lg border border-white/10 bg-white/[0.025] p-4">
+              <p className="text-xs uppercase text-[#8fa3ad]">Audience proof</p>
+              <p className="mt-2 text-3xl font-semibold text-[#e6f4f1]">{compactNumber(mediaKit.audience.members)}</p>
+              <p className="mt-2 text-sm leading-6 text-[#aebec3]">
+                {compactNumber(mediaKit.audience.activeMembers)} active · {percent(mediaKit.audience.activeShare)} communicator share
+              </p>
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
+            {mediaKit.metrics.map((metric) => (
+              <MediaKitMetricCard key={metric.label} metric={metric} />
+            ))}
+          </div>
+
+          <div className="grid gap-4 xl:grid-cols-[1fr_1fr]">
+            <div className="rounded-lg border border-white/10 bg-[#071012] p-4">
+              <h3 className="text-sm font-semibold text-[#e6f4f1]">Proof points</h3>
+              <div className="mt-3 space-y-3">
+                {mediaKit.highlights.map((highlight) => (
+                  <MediaKitHighlightCard highlight={highlight} key={highlight.title} />
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-lg border border-white/10 bg-[#071012] p-4">
+              <h3 className="text-sm font-semibold text-[#e6f4f1]">Partner angles</h3>
+              <div className="mt-3 space-y-2">
+                {mediaKit.sponsorAngles.map((angle) => (
+                  <p className="rounded-lg border border-white/10 bg-white/[0.025] px-3 py-2 text-sm leading-6 text-[#c8d7d3]" key={angle}>
+                    {angle}
+                  </p>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid gap-4 xl:grid-cols-[1fr_1fr]">
+            <div className="rounded-lg border border-white/10 bg-[#071012] p-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                  <h3 className="text-sm font-semibold text-[#e6f4f1]">Top placements</h3>
+                  <p className="mt-1 text-xs text-[#8fa3ad]">Best channels for announcements, drops, events, or partner activations.</p>
+                </div>
+                {mediaKit.peakActivity ? (
+                  <span className="rounded-md border border-amber-300/25 bg-amber-300/10 px-2 py-1 text-xs text-amber-100">
+                    Peak {mediaKit.peakActivity.label}
+                  </span>
+                ) : null}
+              </div>
+              {mediaKit.topChannels.length > 0 ? (
+                <div className="mt-4 overflow-x-auto">
+                  <table className="w-full min-w-[520px] text-left text-sm">
+                    <thead className="text-xs uppercase text-[#8fa3ad]">
+                      <tr className="border-b border-white/10">
+                        <th className="py-2 pr-3 font-medium">Channel</th>
+                        <th className="px-3 py-2 font-medium">Messages</th>
+                        <th className="px-3 py-2 font-medium">Active</th>
+                        <th className="px-3 py-2 font-medium">Voice</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {mediaKit.topChannels.map((channel) => (
+                        <tr className="border-b border-white/5" key={channel.id}>
+                          <td className="py-2 pr-3 text-teal-200">#{channel.name}</td>
+                          <td className="px-3 py-2 text-[#d7e8e4]">{compactNumber(channel.messages)}</td>
+                          <td className="px-3 py-2 text-[#d7e8e4]">{compactNumber(channel.activeMembers)}</td>
+                          <td className="px-3 py-2 text-[#d7e8e4]">{channel.voiceHours}h</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <EmptyState text="Placement candidates appear once channel activity is collected." />
+              )}
+            </div>
+
+            <div className="rounded-lg border border-white/10 bg-[#071012] p-4">
+              <h3 className="text-sm font-semibold text-[#e6f4f1]">Acquisition story</h3>
+              {mediaKit.topAcquisition ? (
+                <div className="mt-3 rounded-lg border border-white/10 bg-white/[0.025] p-4">
+                  <p className="text-sm font-semibold text-teal-200">{mediaKit.topAcquisition.label}</p>
+                  <div className="mt-3 grid grid-cols-3 gap-2 text-sm">
+                    <MediaKitSmallStat label="Joins" value={compactNumber(mediaKit.topAcquisition.joins)} />
+                    <MediaKitSmallStat label="Activation" value={percent(mediaKit.topAcquisition.activationRate)} />
+                    <MediaKitSmallStat label="D7" value={percent(mediaKit.topAcquisition.d7Retention)} />
+                  </div>
+                  <p className="mt-3 text-xs leading-5 text-[#8fa3ad]">{mediaKit.topAcquisition.detail || "Invite quality is based on activated and retained joins."}</p>
+                </div>
+              ) : (
+                <EmptyState text="Acquisition story appears after invite attribution data is collected." />
+              )}
+              <div className="mt-4 space-y-2">
+                {mediaKit.disclosures.map((disclosure) => (
+                  <p className="flex gap-2 text-xs leading-5 text-[#8fa3ad]" key={disclosure}>
+                    <ShieldCheck className="mt-0.5 shrink-0 text-teal-300" size={13} aria-hidden="true" />
+                    <span>{disclosure}</span>
+                  </p>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </Panel>
+  );
+}
+
+function MediaKitMetricCard({ metric }: { metric: MediaKitMetric }) {
+  return (
+    <div className="rounded-lg border border-white/10 bg-[#071012] p-3">
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-xs uppercase text-[#8fa3ad]">{metric.label}</p>
+        <span className={mediaKitToneClass(metric.tone)}>{mediaKitToneLabel(metric.tone)}</span>
+      </div>
+      <p className="mt-3 text-xl font-semibold text-[#e6f4f1]">{metric.value}</p>
+      <p className="mt-2 text-xs leading-5 text-[#8fa3ad]">{metric.detail}</p>
+    </div>
+  );
+}
+
+function MediaKitHighlightCard({ highlight }: { highlight: MediaKitHighlight }) {
+  return (
+    <article className="rounded-lg border border-white/10 bg-white/[0.025] p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className={mediaKitToneClass(highlight.tone)}>{mediaKitToneLabel(highlight.tone)}</span>
+        <h4 className="text-sm font-semibold text-[#e6f4f1]">{highlight.title}</h4>
+      </div>
+      <p className="mt-2 text-sm leading-6 text-[#aebec3]">{highlight.detail}</p>
+    </article>
+  );
+}
+
+function MediaKitSmallStat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-lg border border-white/10 bg-[#071012] p-2">
+      <p className="text-[11px] uppercase text-[#8fa3ad]">{label}</p>
+      <p className="mt-1 text-sm font-semibold text-[#e6f4f1]">{value}</p>
+    </div>
+  );
+}
+
+function mediaKitToneClass(tone: "strong" | "watch" | "neutral") {
+  if (tone === "strong") return "rounded-md border border-teal-300/25 bg-teal-300/10 px-2 py-1 text-[11px] text-teal-100";
+  if (tone === "watch") return "rounded-md border border-amber-300/25 bg-amber-300/10 px-2 py-1 text-[11px] text-amber-100";
+  return "rounded-md border border-white/10 bg-white/5 px-2 py-1 text-[11px] text-[#aebec3]";
+}
+
+function mediaKitToneLabel(tone: "strong" | "watch" | "neutral") {
+  if (tone === "strong") return "Proof";
+  if (tone === "watch") return "Watch";
+  return "Baseline";
 }
 
 function OperatingBriefDeliverySettings({
