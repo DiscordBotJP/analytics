@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 import { REQUIRED_BOT_PERMISSIONS } from "../src/lib/discord";
 import { addUtcDays, startOfUtcDay } from "../src/lib/utils";
 
@@ -23,6 +23,119 @@ const invites = [
   { code: "events", inviterId: "demo-admin-2", channelId: "demo-events", uses: 34 },
   { code: "partners", inviterId: "demo-partner-1", channelId: "demo-welcome", uses: 18 },
 ];
+
+type ChannelDailyAccumulator = Prisma.ChannelDailyMetricCreateManyInput & {
+  activeUsers: Set<string>;
+};
+
+function createSeededRandom(seed = 20260604) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state * 1664525 + 1013904223) >>> 0;
+    return state / 0x100000000;
+  };
+}
+
+function randomInt(random: () => number, max: number) {
+  return Math.floor(random() * max);
+}
+
+function metricKey(...parts: string[]) {
+  return parts.join(":");
+}
+
+async function createManyBatches<T>(
+  rows: T[],
+  writeBatch: (data: T[]) => Promise<unknown>,
+  batchSize = 500,
+) {
+  for (let index = 0; index < rows.length; index += batchSize) {
+    await writeBatch(rows.slice(index, index + batchSize));
+  }
+}
+
+async function resetDemoFacts() {
+  await prisma.guildMemberRole.deleteMany({ where: { guildId } });
+  await prisma.inviteDailyMetric.deleteMany({ where: { guildId } });
+  await prisma.memberDailyMetric.deleteMany({ where: { guildId } });
+  await prisma.channelDailyMetric.deleteMany({ where: { guildId } });
+  await prisma.messageEvent.deleteMany({ where: { guildId } });
+  await prisma.voiceSession.deleteMany({ where: { guildId } });
+  await prisma.auditLogEvent.deleteMany({ where: { guildId } });
+  await prisma.guildMember.deleteMany({ where: { guildId } });
+}
+
+function bumpInviteMetric(
+  metrics: Map<string, Prisma.InviteDailyMetricCreateManyInput>,
+  inviteCode: string,
+  date: Date,
+  activated: boolean,
+  retainedD7: boolean,
+) {
+  const key = metricKey(inviteCode, date.toISOString());
+  const current = metrics.get(key);
+  if (current) {
+    current.joins = Number(current.joins ?? 0) + 1;
+    current.activated = Number(current.activated ?? 0) + (activated ? 1 : 0);
+    current.retainedD7 = Number(current.retainedD7 ?? 0) + (retainedD7 ? 1 : 0);
+    return;
+  }
+
+  metrics.set(key, {
+    guildId,
+    inviteCode,
+    date,
+    joins: 1,
+    activated: activated ? 1 : 0,
+    retainedD7: retainedD7 ? 1 : 0,
+  });
+}
+
+function bumpMemberDailyMetric(
+  metrics: Map<string, Prisma.MemberDailyMetricCreateManyInput>,
+  userId: string,
+  date: Date,
+) {
+  const key = metricKey(userId, date.toISOString());
+  const current = metrics.get(key);
+  if (current) {
+    current.messages = Number(current.messages ?? 0) + 1;
+    current.active = true;
+    return;
+  }
+
+  metrics.set(key, {
+    guildId,
+    userId,
+    date,
+    messages: 1,
+    active: true,
+  });
+}
+
+function bumpChannelDailyMetric(
+  metrics: Map<string, ChannelDailyAccumulator>,
+  channelId: string,
+  userId: string,
+  date: Date,
+) {
+  const key = metricKey(channelId, date.toISOString());
+  let current = metrics.get(key);
+  if (!current) {
+    current = {
+      guildId,
+      channelId,
+      date,
+      messages: 0,
+      activeMembers: 0,
+      activeUsers: new Set<string>(),
+    };
+    metrics.set(key, current);
+  }
+
+  current.messages = Number(current.messages ?? 0) + 1;
+  current.activeUsers.add(userId);
+}
 
 async function main() {
   await prisma.discordGuild.upsert({
@@ -202,29 +315,39 @@ async function main() {
   }
 
   const today = startOfUtcDay(new Date());
+  const random = createSeededRandom();
+  const now = new Date();
+  const guildMembers: Prisma.GuildMemberCreateManyInput[] = [];
+  const guildMemberRoles: Prisma.GuildMemberRoleCreateManyInput[] = [];
+  const inviteDailyMetrics = new Map<string, Prisma.InviteDailyMetricCreateManyInput>();
+  const messageEvents: Prisma.MessageEventCreateManyInput[] = [];
+  const memberDailyMetrics = new Map<string, Prisma.MemberDailyMetricCreateManyInput>();
+  const channelDailyMetrics = new Map<string, ChannelDailyAccumulator>();
+  const voiceSessions: Prisma.VoiceSessionCreateManyInput[] = [];
+  const auditLogEvents: Prisma.AuditLogEventCreateManyInput[] = [];
+
+  await resetDemoFacts();
 
   for (let userIndex = 0; userIndex < 120; userIndex += 1) {
+    const memberId = `demo-member-${userIndex}`;
     const userId = `demo-user-${userIndex}`;
-    const joinedAt = addUtcDays(today, -Math.floor(Math.random() * 28));
-    const firstMessageAt = Math.random() > 0.2 ? addUtcDays(joinedAt, Math.floor(Math.random() * 4)) : null;
-    const firstVoiceAt = Math.random() > 0.72 ? addUtcDays(joinedAt, Math.floor(Math.random() * 6)) : null;
-    const lastActiveAt = Math.random() > 0.18 ? addUtcDays(today, -Math.floor(Math.random() * 7)) : firstMessageAt;
+    const joinedAt = addUtcDays(today, -randomInt(random, 28));
+    const firstMessageAt = random() > 0.2 ? addUtcDays(joinedAt, randomInt(random, 4)) : null;
+    const firstVoiceAt = random() > 0.72 ? addUtcDays(joinedAt, randomInt(random, 6)) : null;
+    const lastActiveAt = random() > 0.18 ? addUtcDays(today, -randomInt(random, 7)) : firstMessageAt;
     const invite = invites[userIndex % invites.length];
 
-    const memberRecord = await prisma.guildMember.upsert({
-      where: { guildId_userId: { guildId, userId } },
-      create: {
-        guildId,
-        userId,
-        username: `member-${userIndex}`,
-        joinedAt,
-        firstMessageAt,
-        firstVoiceAt,
-        lastActiveAt,
-        inviteCode: invite.code,
-        inviterId: invite.inviterId,
-      },
-      update: { joinedAt, firstMessageAt, firstVoiceAt, lastActiveAt, inviteCode: invite.code, inviterId: invite.inviterId },
+    guildMembers.push({
+      id: memberId,
+      guildId,
+      userId,
+      username: `member-${userIndex}`,
+      joinedAt,
+      firstMessageAt,
+      firstVoiceAt,
+      lastActiveAt,
+      inviteCode: invite.code,
+      inviterId: invite.inviterId,
     });
 
     const assignedRoleIds = [
@@ -234,120 +357,92 @@ async function main() {
     ];
 
     for (const roleId of assignedRoleIds) {
-      await prisma.guildMemberRole.upsert({
-        where: {
-          guildId_memberId_roleId: {
-            guildId,
-            memberId: memberRecord.id,
-            roleId,
-          },
-        },
-        create: {
-          guildId,
-          memberId: memberRecord.id,
-          roleId,
-          assignedAt: joinedAt,
-          lastSeenAt: new Date(),
-        },
-        update: { lastSeenAt: new Date() },
+      guildMemberRoles.push({
+        guildId,
+        memberId,
+        roleId,
+        assignedAt: joinedAt,
+        lastSeenAt: now,
       });
     }
 
-    await prisma.inviteDailyMetric.upsert({
-      where: {
-        guildId_inviteCode_date: {
-          guildId,
-          inviteCode: invite.code,
-          date: startOfUtcDay(joinedAt),
-        },
-      },
-      create: {
-        guildId,
-        inviteCode: invite.code,
-        date: startOfUtcDay(joinedAt),
-        joins: 1,
-        activated: firstMessageAt || firstVoiceAt ? 1 : 0,
-        retainedD7: lastActiveAt && lastActiveAt >= addUtcDays(joinedAt, 7) ? 1 : 0,
-      },
-      update: {
-        joins: { increment: 1 },
-        activated: { increment: firstMessageAt || firstVoiceAt ? 1 : 0 },
-        retainedD7: { increment: lastActiveAt && lastActiveAt >= addUtcDays(joinedAt, 7) ? 1 : 0 },
-      },
-    });
+    bumpInviteMetric(
+      inviteDailyMetrics,
+      invite.code,
+      startOfUtcDay(joinedAt),
+      Boolean(firstMessageAt || firstVoiceAt),
+      Boolean(lastActiveAt && lastActiveAt >= addUtcDays(joinedAt, 7)),
+    );
   }
 
   for (let dayOffset = 0; dayOffset < 30; dayOffset += 1) {
     const date = addUtcDays(today, -dayOffset);
-    const messageCount = 70 + Math.floor(Math.random() * 90) + (dayOffset < 7 ? 40 : 0);
+    const messageCount = 70 + randomInt(random, 90) + (dayOffset < 7 ? 40 : 0);
     for (let i = 0; i < messageCount; i += 1) {
-      const userId = `demo-user-${Math.floor(Math.random() * 120)}`;
-      const channel = channels[Math.floor(Math.random() * 3)];
-      await prisma.messageEvent.upsert({
-        where: { id: `demo-message-${dayOffset}-${i}` },
-        create: {
-          id: `demo-message-${dayOffset}-${i}`,
-          guildId,
-          channelId: channel.id,
-          userId,
-          createdAt: new Date(date.getTime() + i * 60_000),
-          lengthBucket: [20, 80, 200][Math.floor(Math.random() * 3)],
-        },
-        update: {},
+      const userId = `demo-user-${randomInt(random, 120)}`;
+      const channel = channels[randomInt(random, 3)];
+
+      messageEvents.push({
+        id: `demo-message-${dayOffset}-${i}`,
+        guildId,
+        channelId: channel.id,
+        userId,
+        createdAt: new Date(date.getTime() + i * 60_000),
+        lengthBucket: [20, 80, 200][randomInt(random, 3)],
       });
-      await prisma.memberDailyMetric.upsert({
-        where: { guildId_userId_date: { guildId, userId, date } },
-        create: { guildId, userId, date, messages: 1 },
-        update: { messages: { increment: 1 }, active: true },
-      });
-      await prisma.channelDailyMetric.upsert({
-        where: { guildId_channelId_date: { guildId, channelId: channel.id, date } },
-        create: { guildId, channelId: channel.id, date, messages: 1 },
-        update: { messages: { increment: 1 } },
-      });
+      bumpMemberDailyMetric(memberDailyMetrics, userId, date);
+      bumpChannelDailyMetric(channelDailyMetrics, channel.id, userId, date);
     }
   }
 
   for (let i = 0; i < 55; i += 1) {
-    const startedAt = addUtcDays(today, -Math.floor(Math.random() * 20));
-    const durationSeconds = 900 + Math.floor(Math.random() * 7200);
-    const userId = `demo-user-${Math.floor(Math.random() * 120)}`;
-    await prisma.voiceSession.create({
-      data: {
-        guildId,
-        userId,
-        channelId: "demo-voice",
-        startedAt,
-        endedAt: new Date(startedAt.getTime() + durationSeconds * 1000),
-        durationSeconds,
-      },
+    const startedAt = addUtcDays(today, -randomInt(random, 20));
+    const durationSeconds = 900 + randomInt(random, 7200);
+    voiceSessions.push({
+      guildId,
+      userId: `demo-user-${randomInt(random, 120)}`,
+      channelId: "demo-voice",
+      startedAt,
+      endedAt: new Date(startedAt.getTime() + durationSeconds * 1000),
+      durationSeconds,
     });
   }
 
   const auditActions = ["MemberKick", "MemberBanAdd", "MemberRoleUpdate", "MessageDelete", "ChannelUpdate"];
   for (let i = 0; i < 34; i += 1) {
-    const actionType = auditActions[i % auditActions.length];
-    const createdAt = addUtcDays(today, -Math.floor(i / 2));
-    await prisma.auditLogEvent.upsert({
-      where: { id: `demo-audit-${i}` },
-      create: {
-        id: `demo-audit-${i}`,
-        guildId,
-        actionType,
-        executorId: `demo-mod-${i % 4}`,
-        targetId: `demo-user-${i % 25}`,
-        reasonPresent: i % 3 !== 0,
-        createdAt,
-      },
-      update: {
-        actionType,
-        executorId: `demo-mod-${i % 4}`,
-        targetId: `demo-user-${i % 25}`,
-        reasonPresent: i % 3 !== 0,
-        createdAt,
-      },
+    auditLogEvents.push({
+      id: `demo-audit-${i}`,
+      guildId,
+      actionType: auditActions[i % auditActions.length],
+      executorId: `demo-mod-${i % 4}`,
+      targetId: `demo-user-${i % 25}`,
+      reasonPresent: i % 3 !== 0,
+      createdAt: addUtcDays(today, -Math.floor(i / 2)),
     });
   }
+
+  const channelDailyMetricRows: Prisma.ChannelDailyMetricCreateManyInput[] = Array.from(
+    channelDailyMetrics.values(),
+    ({ activeUsers, ...metric }) => ({
+      ...metric,
+      activeMembers: activeUsers.size,
+    }),
+  );
+
+  await createManyBatches(guildMembers, (data) => prisma.guildMember.createMany({ data }));
+  await createManyBatches(guildMemberRoles, (data) => prisma.guildMemberRole.createMany({ data }));
+  await createManyBatches(Array.from(inviteDailyMetrics.values()), (data) =>
+    prisma.inviteDailyMetric.createMany({ data }),
+  );
+  await createManyBatches(messageEvents, (data) => prisma.messageEvent.createMany({ data }));
+  await createManyBatches(Array.from(memberDailyMetrics.values()), (data) =>
+    prisma.memberDailyMetric.createMany({ data }),
+  );
+  await createManyBatches(channelDailyMetricRows, (data) =>
+    prisma.channelDailyMetric.createMany({ data }),
+  );
+  await createManyBatches(voiceSessions, (data) => prisma.voiceSession.createMany({ data }));
+  await createManyBatches(auditLogEvents, (data) => prisma.auditLogEvent.createMany({ data }));
 
   console.log(`Seeded ${guildId}`);
 }
