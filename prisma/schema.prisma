@@ -1,0 +1,727 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum GuildPlan {
+  FREE
+  PRO
+  BUSINESS
+}
+
+enum SubscriptionStatus {
+  NONE
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  INCOMPLETE
+  INCOMPLETE_EXPIRED
+  UNPAID
+  PAUSED
+}
+
+enum InsightSeverity {
+  INFO
+  WATCH
+  CRITICAL
+}
+
+enum InsightType {
+  GROWTH
+  RETENTION
+  ENGAGEMENT
+  MODERATION
+  CHANNEL
+  VOICE
+  BILLING
+}
+
+model User {
+  id            String    @id @default(cuid()) @map("_id")
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+
+  discordId String? @unique
+  username  String?
+  avatar    String?
+  locale    String?
+
+  accounts      Account[]
+  sessions      Session[]
+  guildAccesses GuildAccess[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Account {
+  id                String  @id @default(cuid()) @map("_id")
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid()) @map("_id")
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  id         String   @id @default(cuid()) @map("_id")
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model DiscordGuild {
+  id                  String    @id @map("_id")
+  name                String
+  icon                String?
+  ownerDiscordId      String?
+  memberCountEstimate Int       @default(0)
+  preferredLocale     String?
+  featuresJson        String    @default("[]")
+  botJoinedAt         DateTime?
+  botLeftAt           DateTime?
+  lastSyncedAt        DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  config              GuildConfig?
+  subscription        Subscription?
+  integrationHealth   GuildIntegrationHealth?
+  channels            GuildChannel[]
+  roles               GuildRole[]
+  invites             GuildInvite[]
+  inviteCampaigns     InviteCampaign[]
+  members             GuildMember[]
+  roleMemberships     GuildMemberRole[]
+  accesses            GuildAccess[]
+  messageEvents       MessageEvent[]
+  voiceSessions       VoiceSession[]
+  activeVoiceSessions ActiveVoiceSession[]
+  channelDailyMetrics ChannelDailyMetric[]
+  inviteDailyMetrics  InviteDailyMetric[]
+  memberDailyMetrics  MemberDailyMetric[]
+  auditLogEvents      AuditLogEvent[]
+  insights            Insight[]
+  apiTokens           ApiToken[]
+  apiUsageLogs        ApiUsageLog[]
+  dataExportJobs      DataExportJob[]
+  installEvents       GuildInstallEvent[]
+  counters            GuildCounter[]
+  kpiTargets          GuildKpiTarget[]
+  customMonitors      GuildCustomMonitor[]
+  reportSnapshots     ReportSnapshot[]
+  savedViews          SavedDashboardView[]
+  annotations         OperationalAnnotation[]
+}
+
+model GuildConfig {
+  id                      String    @id @default(cuid()) @map("_id")
+  guildId                 String    @unique
+  plan                    GuildPlan @default(FREE)
+  timezone                String    @default("Asia/Tokyo")
+  locale                  String    @default("ja-JP")
+  retentionWindowDays     Int       @default(30)
+  onboardingWindowDays    Int       @default(7)
+  privacyMode             String    @default("metadata_only")
+  storeMessageContent     Boolean   @default(false)
+  aiInsightsEnabled       Boolean   @default(true)
+  anomalyDetectionEnabled Boolean   @default(true)
+  insightChannelId        String?
+  weeklyDigestEnabled     Boolean   @default(false)
+  digestFrequency         String    @default("weekly")
+  lastDigestAt            DateTime?
+  allowedRoleIdsJson      String    @default("[]")
+  ignoredChannelIdsJson   String    @default("[]")
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  guild DiscordGuild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+}
+
+model GuildIntegrationHealth {
+  id                          String    @id @default(cuid()) @map("_id")
+  guildId                     String    @unique
+  botUserId                   String?
+  botPermissions              String    @default("0")
+  missingPermissionsJson      String    @default("[]")
+  guildMembersIntentEnabled   Boolean   @default(false)
+  messageContentIntentEnabled Boolean   @default(false)
+  inviteSyncStatus            String    @default("unknown")
+  auditLogStatus              String    @default("unknown")
+  lastInviteSyncAt            DateTime?
+  lastInviteSyncError         String?
+  lastCheckedAt               DateTime  @default(now())
+  updatedAt                   DateTime  @updatedAt
+
+  guild DiscordGuild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+}
+
+model GuildAccess {
+  id          String   @id @default(cuid()) @map("_id")
+  userId      String
+  guildId     String
+  permissions String
+  role        String   @default("ADMIN")
+  lastSeenAt  DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user  User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  guild DiscordGuild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, guildId])
+  @@index([guildId])
+}
+
+model GuildChannel {
+  id         String   @id @map("_id")
+  guildId    String
+  name       String
+  type       String
+  parentId   String?
+  position   Int?
+  isPrivate  Boolean  @default(false)
+  lastSeenAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  guild               DiscordGuild         @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  messageEvents       MessageEvent[]
+  voiceSessions       VoiceSession[]
+  activeVoiceSessions ActiveVoiceSession[]
+  channelDailyMetrics ChannelDailyMetric[]
+
+  @@index([guildId])
+}
+
+model GuildCounter {
+  id               String    @id @default(cuid()) @map("_id")
+  guildId          String
+  metric           String
+  channelId        String
+  nameTemplate     String    @default("{label}: {value}")
+  enabled          Boolean   @default(true)
+  lastValue        String?
+  lastRenderedName String?
+  lastUpdatedAt    DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  guild DiscordGuild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  @@unique([guildId, metric])
+  @@index([guildId])
+  @@index([channelId])
+}
+
+model GuildKpiTarget {
+  id          String   @id @default(cuid()) @map("_id")
+  guildId     String
+  metric      String
+  targetValue Int
+  enabled     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  guild DiscordGuild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  @@unique([guildId, metric])
+  @@index([guildId])
+}
+
+model GuildCustomMonitor {
+  id              String    @id @default(cuid()) @map("_id")
+  guildId         String
+  createdBy       String?
+  name            String
+  metric          String
+  operator        String    @default("lte")
+  threshold       Float
+  windowDays      Int       @default(7)
+  enabled         Boolean   @default(true)
+  lastState       String?
+  lastEvaluatedAt DateTime?
+  lastNotifiedAt  DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  guild DiscordGuild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  @@index([guildId, enabled])
+  @@index([guildId, createdAt])
+}
+
+model ReportSnapshot {
+  id          String   @id @default(cuid()) @map("_id")
+  guildId     String
+  createdBy   String?
+  title       String
+  windowDays  Int      @default(30)
+  summaryJson String   @default("{}")
+  createdAt   DateTime @default(now())
+
+  guild DiscordGuild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  @@index([guildId, createdAt])
+}
+
+model SavedDashboardView {
+  id          String   @id @default(cuid()) @map("_id")
+  guildId     String
+  createdBy   String?
+  name        String
+  section     String   @default("overview")
+  windowDays  Int      @default(30)
+  filtersJson String   @default("{}")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  guild DiscordGuild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  @@index([guildId, createdAt])
+}
+
+model OperationalAnnotation {
+  id         String   @id @default(cuid()) @map("_id")
+  guildId    String
+  createdBy  String?
+  title      String
+  body       String?
+  category   String   @default("note")
+  occurredAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  guild DiscordGuild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  @@index([guildId, occurredAt])
+  @@index([guildId, createdAt])
+}
+
+model GuildRole {
+  id          String   @id @map("_id")
+  guildId     String
+  name        String
+  color       Int      @default(0)
+  position    Int      @default(0)
+  managed     Boolean  @default(false)
+  mentionable Boolean  @default(false)
+  permissions String   @default("0")
+  lastSeenAt  DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  guild   DiscordGuild      @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  members GuildMemberRole[]
+
+  @@index([guildId, position])
+}
+
+model GuildInvite {
+  id         String    @id @default(cuid()) @map("_id")
+  guildId    String
+  code       String
+  campaignId String?
+  channelId  String?
+  inviterId  String?
+  uses       Int       @default(0)
+  maxUses    Int?
+  temporary  Boolean   @default(false)
+  expiresAt  DateTime?
+  createdAt  DateTime?
+  lastSeenAt DateTime  @default(now())
+  deletedAt  DateTime?
+
+  guild        DiscordGuild        @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  campaign     InviteCampaign?     @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  dailyMetrics InviteDailyMetric[]
+
+  @@unique([guildId, code])
+  @@index([guildId, inviterId])
+  @@index([guildId, campaignId])
+}
+
+model InviteCampaign {
+  id        String    @id @default(cuid()) @map("_id")
+  guildId   String
+  createdBy String?
+  name      String
+  source    String?
+  owner     String?
+  notes     String?
+  startsAt  DateTime?
+  endsAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  guild   DiscordGuild  @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  invites GuildInvite[]
+
+  @@unique([guildId, name])
+  @@index([guildId, createdAt])
+}
+
+model GuildMember {
+  id             String    @id @default(cuid()) @map("_id")
+  guildId        String
+  userId         String
+  username       String?
+  displayName    String?
+  bot            Boolean   @default(false)
+  joinedAt       DateTime?
+  leftAt         DateTime?
+  firstMessageAt DateTime?
+  firstVoiceAt   DateTime?
+  lastActiveAt   DateTime?
+  inviteCode     String?
+  inviterId      String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  guild           DiscordGuild      @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  roleMemberships GuildMemberRole[]
+
+  @@unique([guildId, userId])
+  @@index([guildId, lastActiveAt])
+  @@index([guildId, joinedAt])
+  @@index([guildId, inviteCode])
+}
+
+model GuildMemberRole {
+  id         String   @id @default(cuid()) @map("_id")
+  guildId    String
+  memberId   String
+  roleId     String
+  assignedAt DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+
+  guild  DiscordGuild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  member GuildMember  @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  role   GuildRole    @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([guildId, memberId, roleId])
+  @@index([guildId, roleId])
+  @@index([guildId, memberId])
+}
+
+model MessageEvent {
+  id             String   @id @map("_id")
+  guildId        String
+  channelId      String
+  userId         String
+  createdAt      DateTime
+  isBot          Boolean  @default(false)
+  messageType    String   @default("DEFAULT")
+  contentSeen    Boolean  @default(false)
+  lengthBucket   Int?
+  hasAttachments Boolean  @default(false)
+  mentionsCount  Int      @default(0)
+
+  guild   DiscordGuild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  channel GuildChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+
+  @@index([guildId, createdAt])
+  @@index([guildId, userId, createdAt])
+  @@index([guildId, channelId, createdAt])
+}
+
+model VoiceSession {
+  id              String    @id @default(cuid()) @map("_id")
+  guildId         String
+  channelId       String
+  userId          String
+  startedAt       DateTime
+  endedAt         DateTime?
+  durationSeconds Int       @default(0)
+  endedReason     String?
+  selfMuted       Boolean   @default(false)
+  selfDeafened    Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+
+  guild   DiscordGuild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  channel GuildChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+
+  @@index([guildId, startedAt])
+  @@index([guildId, userId, startedAt])
+  @@index([guildId, channelId, startedAt])
+}
+
+model ActiveVoiceSession {
+  id           String   @id @default(cuid()) @map("_id")
+  guildId      String
+  channelId    String
+  userId       String
+  startedAt    DateTime
+  selfMuted    Boolean  @default(false)
+  selfDeafened Boolean  @default(false)
+  updatedAt    DateTime @updatedAt
+
+  guild   DiscordGuild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  channel GuildChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+
+  @@unique([guildId, userId])
+  @@index([guildId, startedAt])
+}
+
+model ChannelDailyMetric {
+  id            String   @id @default(cuid()) @map("_id")
+  guildId       String
+  channelId     String
+  date          DateTime
+  messages      Int      @default(0)
+  activeMembers Int      @default(0)
+  voiceSeconds  Int      @default(0)
+  voiceMembers  Int      @default(0)
+  updatedAt     DateTime @updatedAt
+
+  guild   DiscordGuild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  channel GuildChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+
+  @@unique([guildId, channelId, date])
+  @@index([guildId, date])
+}
+
+model InviteDailyMetric {
+  id         String   @id @default(cuid()) @map("_id")
+  guildId    String
+  inviteCode String
+  date       DateTime
+  joins      Int      @default(0)
+  activated  Int      @default(0)
+  retainedD7 Int      @default(0)
+  updatedAt  DateTime @updatedAt
+
+  guild  DiscordGuild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  invite GuildInvite  @relation(fields: [guildId, inviteCode], references: [guildId, code], onDelete: Cascade)
+
+  @@unique([guildId, inviteCode, date])
+  @@index([guildId, date])
+}
+
+model MemberDailyMetric {
+  id               String   @id @default(cuid()) @map("_id")
+  guildId          String
+  userId           String
+  date             DateTime
+  messages         Int      @default(0)
+  voiceSeconds     Int      @default(0)
+  moderationEvents Int      @default(0)
+  active           Boolean  @default(true)
+  updatedAt        DateTime @updatedAt
+
+  guild DiscordGuild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  @@unique([guildId, userId, date])
+  @@index([guildId, date])
+  @@index([guildId, userId])
+}
+
+model AuditLogEvent {
+  id            String   @id @map("_id")
+  guildId       String
+  actionType    String
+  executorId    String?
+  targetId      String?
+  reasonPresent Boolean  @default(false)
+  createdAt     DateTime
+  capturedAt    DateTime @default(now())
+
+  guild DiscordGuild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  @@index([guildId, createdAt])
+  @@index([guildId, actionType, createdAt])
+}
+
+model Insight {
+  id          String          @id @default(cuid()) @map("_id")
+  guildId     String
+  type        InsightType
+  severity    InsightSeverity @default(INFO)
+  title       String
+  body        String
+  impactScore Int             @default(50)
+  source      String          @default("rule")
+  createdAt   DateTime        @default(now())
+  dismissedAt DateTime?
+
+  guild DiscordGuild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  @@index([guildId, createdAt])
+  @@index([guildId, severity])
+}
+
+model Subscription {
+  id                   String             @id @default(cuid()) @map("_id")
+  guildId              String             @unique
+  plan                 GuildPlan          @default(FREE)
+  status               SubscriptionStatus @default(NONE)
+  stripeCustomerId     String?
+  stripeSubscriptionId String?
+  stripePriceId        String?
+  currentPeriodEnd     DateTime?
+  cancelAtPeriodEnd    Boolean            @default(false)
+  seats                Int                @default(1)
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  guild DiscordGuild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+}
+
+model StripeWebhookLog {
+  id                   String   @id @default(cuid()) @map("_id")
+  eventId              String?
+  eventType            String
+  status               String
+  statusCode           Int
+  guildId              String?
+  stripeCustomerId     String?
+  stripeSubscriptionId String?
+  durationMs           Int
+  error                String?
+  createdAt            DateTime @default(now())
+
+  @@index([eventId])
+  @@index([eventType, createdAt])
+  @@index([status, createdAt])
+  @@index([guildId, createdAt])
+}
+
+model ApiToken {
+  id          String    @id @default(cuid()) @map("_id")
+  guildId     String
+  name        String
+  tokenPrefix String
+  tokenHash   String
+  lastUsedAt  DateTime?
+  expiresAt   DateTime?
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  guild     DiscordGuild  @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  usageLogs ApiUsageLog[]
+
+  @@unique([tokenHash])
+  @@index([guildId])
+}
+
+model ApiUsageLog {
+  id          String   @id @default(cuid()) @map("_id")
+  guildId     String
+  tokenId     String?
+  route       String
+  method      String   @default("GET")
+  statusCode  Int
+  windowDays  Int?
+  exportKind  String?
+  rateLimited Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  guild DiscordGuild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  token ApiToken?    @relation(fields: [tokenId], references: [id], onDelete: SetNull)
+
+  @@index([guildId, createdAt])
+  @@index([tokenId, createdAt])
+  @@index([guildId, route, createdAt])
+}
+
+model DataExportJob {
+  id            String    @id @default(cuid()) @map("_id")
+  guildId       String
+  requestedBy   String
+  requesterType String    @default("session")
+  kind          String    @default("daily")
+  format        String    @default("csv")
+  windowDays    Int?
+  rowCount      Int?
+  status        String    @default("queued")
+  fileName      String?
+  path          String?
+  createdAt     DateTime  @default(now())
+  completedAt   DateTime?
+
+  guild DiscordGuild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  @@index([guildId, createdAt])
+  @@index([guildId, kind, createdAt])
+}
+
+model ScheduledJobRun {
+  id          String   @id @default(cuid()) @map("_id")
+  profile     String
+  jobId       String
+  label       String
+  status      String
+  durationMs  Int
+  summaryJson String   @default("{}")
+  error       String?
+  startedAt   DateTime
+  finishedAt  DateTime
+  createdAt   DateTime @default(now())
+
+  @@index([profile, createdAt])
+  @@index([jobId, createdAt])
+  @@index([status, createdAt])
+}
+
+model DiscordRestLog {
+  id              String   @id @default(cuid()) @map("_id")
+  routeKey        String
+  method          String
+  targetType      String?
+  targetId        String?
+  status          String
+  statusCode      Int
+  retryCount      Int      @default(0)
+  rateLimited     Boolean  @default(false)
+  globalRateLimit Boolean  @default(false)
+  retryAfterMs    Int?
+  pacingDelayMs   Int      @default(0)
+  bucket          String?
+  durationMs      Int
+  error           String?
+  createdAt       DateTime @default(now())
+
+  @@index([routeKey, createdAt])
+  @@index([status, createdAt])
+  @@index([rateLimited, createdAt])
+  @@index([targetType, targetId, createdAt])
+}
+
+model GuildInstallEvent {
+  id           String   @id @default(cuid()) @map("_id")
+  guildId      String
+  eventType    String
+  metadataJson String   @default("{}")
+  createdAt    DateTime @default(now())
+
+  guild DiscordGuild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  @@index([guildId, createdAt])
+}
