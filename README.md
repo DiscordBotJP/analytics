@@ -32,6 +32,7 @@ python scripts/create_setup.py --repo DiscordBotJP/analytics
 - `issues.json`: GitHub CLI 投入用 Issue 定義
 - `.github/ISSUE_TEMPLATE/*.yml`: Issue Forms
 - `docs/requirements.md`: 要件定義
+- `docs/adr/0001-tech-stack.md`: 技術スタックとデプロイ方式の ADR
 - `docs/architecture.md`: アーキテクチャ
 - `docs/data-model.md`: データモデル
 - `docs/api.md`: API 草案
